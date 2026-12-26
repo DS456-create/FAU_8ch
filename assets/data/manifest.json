@@ -1,0 +1,184 @@
+{
+ "schema_version": "1.0.0",
+ "data_version": "V2",
+ "exporter_version": "w2.1-1.1.0",
+ "generated_at": "2026-12-24T10:47:11",
+ "source": {
+  "workbook": "FAU_Photonics_PilotLine_2026_v2.xlsx",
+  "md5": "171f652bf039c5a53308da0bb9fc194d"
+ },
+ "files": [
+  {
+   "name": "calc_examples.json",
+   "rows": 10,
+   "bytes": 4147,
+   "sha256": "906cbcbda0d91f03351081f8c76fe7e9b6b98bfe37d5c036c2e86062bee72928"
+  },
+  {
+   "name": "calendar.json",
+   "rows": 31,
+   "bytes": 2729,
+   "sha256": "887b9b6940dc4266ba30a2eaee05874f97dbbdb684bca28b0807444f739eaabe"
+  },
+  {
+   "name": "code_map.json",
+   "rows": 164,
+   "bytes": 12016,
+   "sha256": "93f3c174296d0cdad640d5d2324dc320a7ff0ddbc325000ca3831ed8b8a30473"
+  },
+  {
+   "name": "cure_batches.json",
+   "rows": 172,
+   "bytes": 31470,
+   "sha256": "92104df2d5e59343389a843d31018e3af5d496c976781d0950ffb37296cd408c"
+  },
+  {
+   "name": "equip_daily.json",
+   "rows": 276,
+   "bytes": 26040,
+   "sha256": "7451a3d325b25a677bb28d375e26e2eee56b3335704279eedc990bc98c298d7b"
+  },
+  {
+   "name": "equipment.json",
+   "rows": 12,
+   "bytes": 4524,
+   "sha256": "00b96250259b1d2ea7260c8a0c722bc9ae0e8c0472df52ddba711ca4327894b2"
+  },
+  {
+   "name": "events.json",
+   "rows": 16,
+   "bytes": 23025,
+   "sha256": "0f895432edae6df8e892b0762fe9ed67bb08572d3e7fc9eee4fd78182a871e34"
+  },
+  {
+   "name": "fact_loop.json",
+   "rows": 4744,
+   "bytes": 1048521,
+   "sha256": "463013a77670918dcef211c41f8e2d4926435e41f7c96709c15acc3767c1c732"
+  },
+  {
+   "name": "fact_optical.json",
+   "rows": 14452,
+   "bytes": 2213214,
+   "sha256": "3909206741e3c88c436df5b8c49060b2961e12232d0590a354db2a67d5c6b38c"
+  },
+  {
+   "name": "fact_route.json",
+   "rows": 10776,
+   "bytes": 1579552,
+   "sha256": "2a94e41a555159020ff5eb34ae562aa2b1aece907d9f2bfe45a12bb50370e6b4"
+  },
+  {
+   "name": "fact_unit.json",
+   "rows": 1200,
+   "bytes": 488897,
+   "sha256": "7ee46822a75a76be6d0c93b1c31aa2bcea4414712637dbd4cfb427653065325c"
+  },
+  {
+   "name": "hold_review.json",
+   "rows": 89,
+   "bytes": 10888,
+   "sha256": "f0c4a33fdeb474285ebc4aed89d483bb5c4766b2e89c94486cd627b455fa040a"
+  },
+  {
+   "name": "kpi_definitions.json",
+   "rows": 19,
+   "bytes": 5715,
+   "sha256": "f936cd5635f06aa87d6116c7bf17026e80ec5ffc7f619067b0acf62374f0e6e3"
+  },
+  {
+   "name": "kpi_expected.json",
+   "rows": null,
+   "bytes": 19604,
+   "sha256": "d130c8fa61200208168ab7a404fb8a2718d1867667773b3669f8d663a74cc4ce"
+  },
+  {
+   "name": "materials.json",
+   "rows": 12,
+   "bytes": 4287,
+   "sha256": "e02c5892f349d2e0a595397044ddc271e00c0176eae0975c08426fade46e3076"
+  },
+  {
+   "name": "meta.json",
+   "rows": null,
+   "bytes": 2589,
+   "sha256": "65e483acb98e594a0049650715385a623b2fa4ac5926f2cab896c2579e326302"
+  },
+  {
+   "name": "params_public.json",
+   "rows": 42,
+   "bytes": 11649,
+   "sha256": "ac55481a3af960b382ca0a53f3c8d811af88cf254d006d5f053e3f2619fb588c"
+  },
+  {
+   "name": "sources.json",
+   "rows": 8,
+   "bytes": 5280,
+   "sha256": "5b54e73b684443462bb2cdefd1186b332929e5e5e173291279de83426dd41e2f"
+  },
+  {
+   "name": "spc_limits.json",
+   "rows": 4,
+   "bytes": 1568,
+   "sha256": "66efdbca929f1d19e4747501aa27acdeff5b328bca416d38238c94c751577704"
+  },
+  {
+   "name": "spc_points.json",
+   "rows": 2372,
+   "bytes": 308561,
+   "sha256": "65a312452c6954aa49ed4fe95ab51db6e12f3eb03f3a1fb370733d0394d59280"
+  },
+  {
+   "name": "station_flow.json",
+   "rows": 8,
+   "bytes": 2305,
+   "sha256": "cefdb0412f746ba18ea36d8fca31e834cb822e71dd9b1dbbaabac1f5083484b9"
+  },
+  {
+   "name": "stations.json",
+   "rows": 8,
+   "bytes": 3192,
+   "sha256": "33fe8bce38e28b5f8b3dcb841d5a38abc4fbd7b2f307fb99b813ec8d8312ca99"
+  },
+  {
+   "name": "validation_summary.json",
+   "rows": 60,
+   "bytes": 5819,
+   "sha256": "eec41a5879991d457f3a2b8fe71af9b68217f860d7cb5b709fe4ebfab83d0318"
+  }
+ ],
+ "checks": {
+  "forbidden_scan": "PASS",
+  "redactions": [
+   {
+    "event": "EV-E01-04",
+    "field": "Observation_ZH",
+    "reason": "設備檢查實測值由生成器隱藏參數推導"
+   },
+   {
+    "event": "EV-E01-05",
+    "field": "Observation_ZH",
+    "reason": "標準樣品統計值由生成器隱藏參數抽樣"
+   },
+   {
+    "event": "EV-BG-02",
+    "field": "Observation_ZH",
+    "reason": "由不公開的量測雜訊參數抽樣"
+   },
+   {
+    "event": "EV-BG-02",
+    "field": "Verification_Method_ZH",
+    "reason": "揭露不公開的量測雜訊參數"
+   }
+  ],
+  "acceptance": {
+   "passed": 230,
+   "total": 230
+  },
+  "detail_acceptance": {
+   "passed": 71,
+   "total": 71
+  },
+  "manual_review_items": 7
+ }
+}

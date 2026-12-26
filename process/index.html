@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>八站製程互動圖｜FAU 工程作品集</title>
+<meta name="description" content="FAU 封裝 8 個製程站的互動導覽：設備、名義處理時間、量測項目、各站件數流向與重工規則。">
+<link rel="stylesheet" href="../assets/css/site.css?v=b8fd4f3565">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b6e8a'/%3E%3Cpath d='M4 3h8v2H6v2h5v2H6v4H4z' fill='%23fff'/%3E%3C/svg%3E">
+<script src="../assets/js/file-guard.js?v=b8fd4f3565"></script>
+<script type="module" src="../assets/js/pages/process.js?v=b8fd4f3565"></script>
+</head>
+<body data-page="process">
+<main id="main" class="wrap">
+  <section class="block">
+    <h1>FAU 八站製程互動圖</h1>
+    <p class="conclusion">8 個<strong>製程站</strong>（不是 8 台設備：共 12 台），但<strong>不是每件產品都走完 8 站</strong>：S01–S03 判退的產品直接進入 S08 處置；S04 點膠前可以重新對準；S07 已經固化，只能確認重測、不能重對。件數一律是唯一產品數，與過站紀錄數分開標示。點擊任一站查看細節。</p>
+    <div class="route-flow-wrap" id="route-flow"><p class="loading">載入中…</p></div>
+    <div class="tabs" role="group" aria-label="標註切換">
+      <div class="seg" id="mode">
+        <button type="button" data-mode="units" aria-pressed="true">件數（唯一產品）</button>
+        <button type="button" data-mode="time" aria-pressed="false">名義處理時間</button>
+      </div>
+    </div>
+    <ol class="flow" id="flow" aria-label="製程站點（左右方向鍵可切換）"><li class="loading">載入中…</li></ol>
+    <div class="exits" id="exits"></div>
+    <form class="unit-search" action="../unit/" method="get" style="margin-top:14px" aria-label="查詢單件產品的實際過站">
+      <label for="pid">看單件產品實際走過哪些站：</label>
+      <input id="pid" name="id" placeholder="例：U260703-006" spellcheck="false" autocomplete="off">
+      <input type="hidden" name="from" value="process/"><input type="hidden" name="fromLabel" value="八站製程">
+      <button class="btn" type="submit">開啟產品履歷 →</button>
+    </form>
+  </section>
+
+  <section class="block split">
+    <div class="card" id="detail" aria-live="polite"><p class="loading">載入中…</p></div>
+    <aside class="card">
+      <h3>讀圖重點</h3>
+      <ul class="plain">
+        <li><strong>製程站 ≠ 設備</strong>：S04 有 AL-01／02／03 三台並行；S05 的點膠與 UV（紫外光）預固定在對準機上完成，熱固化在 OV-01／02 批次烘烤爐。</li>
+        <li><strong>三種時間不可混用</strong>：產品處理時間、設備占用時間（烘烤爐一批只算一次）、產品週期時間（含夜間等待）。</li>
+        <li><strong>件數</strong>一律以唯一產品計算；過站紀錄列數（重工會多一列）不是件數。</li>
+        <li><strong>單件產品實際路徑</strong>：上方輸入產品編號，或到 <a href="../unit/">產品履歷</a> 查看該件逐站時間與四迴路光學量測。</li>
+      </ul>
+    </aside>
+  </section>
+</main>
+<noscript><p class="wrap notice">本頁需要啟用 JavaScript。</p></noscript>
+</body>
+</html>

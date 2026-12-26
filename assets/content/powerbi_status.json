@@ -1,0 +1,86 @@
+{
+  "updated": "2026-11-17",
+  "source_zh": "使用者回報（網站作者未取得 Power BI 截圖、PBIX 內容或量值清單）",
+  "editing_note_zh": "本檔為人工維護的狀態檔。只有在使用者提供實際截圖或驗收紀錄後，才可把項目改為 done。planned_pages[].evidence 填截圖相對路徑（例 assets/content/pbi/page1.png，截圖須先確認不含本機路徑或帳號）；planned_pages[].conclusion_zh 填使用者本人撰寫的工程結論；kpi_crosscheck[] 每列格式：{row_id, kpi, at, excel_value, web_status, pbi_measure, pbi_value, status}，其中 status 只能在 Power BI 數值經使用者提供並與 excel_value 相符時填「已驗收」，否則為「待驗收」。完整對照依據見專案文件 CROSS_PLATFORM_ACCEPTANCE_MATRIX（不公開）。",
+  "reported_facts": [
+    "已建立 5 條基本資料表關聯",
+    "8 個基礎 KPI 已在 Power BI 驗算（逐項名稱與對應驗收案例尚待提供）",
+    "已建立日期與設備篩選",
+    "已建立 AL-03 首次光學損耗趨勢",
+    "AL-03 對準設備對應 362 件產品（使用者回報；與共同驗收案例 AT-E01 的預期值一致）",
+    "E01：首次對準與最後一次對準平均損耗、產品間標準差，以及三台對準設備的日期趨勢（使用者回報；數值尚未提供，未與網站逐項對照）"
+  ],
+  "planned_pages": [
+    {
+      "name": "第 1 頁｜產線總覽",
+      "content_zh": "KPI 卡片、每日 FPY（分子分母重算）、不良 Pareto、每日投入與入庫",
+      "status": "pending",
+      "evidence": null,
+      "conclusion_zh": null
+    },
+    {
+      "name": "第 2 頁｜設備異常 E01",
+      "content_zh": "AL-01/02/03 對準損耗 I-MR 管制圖、設備 × 期間首次對準損耗、Y 偏差估計、事件時間軸",
+      "status": "pending",
+      "evidence": null,
+      "conclusion_zh": null
+    },
+    {
+      "name": "第 3 頁｜材料試驗 E02",
+      "content_zh": "試驗日 ADH-A vs ADH-B ΔIL_cure 分布、固化前損耗比較、材料 × 設備 × 烘烤爐矩陣",
+      "status": "pending",
+      "evidence": null,
+      "conclusion_zh": null
+    },
+    {
+      "name": "第 4 頁｜量測與產能",
+      "content_zh": "四迴路損耗、三階段變化、設備稼動率、固化批次裝爐率、UV 等待分布",
+      "status": "pending",
+      "evidence": null,
+      "conclusion_zh": null
+    }
+  ],
+  "deliverables": [
+    {
+      "id": "P1",
+      "zh": "資料模型圖截圖（最終版）",
+      "status": "pending"
+    },
+    {
+      "id": "P2",
+      "zh": "已驗算 KPI 的名稱、對應 KPI 編號（K01–K21）與 DAX 量值",
+      "status": "pending"
+    },
+    {
+      "id": "P3",
+      "zh": "驗收紀錄：通過的 AT 案例編號與日期",
+      "status": "pending"
+    },
+    {
+      "id": "P4",
+      "zh": "各報表頁截圖（不得含本機路徑或帳號名稱）",
+      "status": "pending"
+    },
+    {
+      "id": "P5",
+      "zh": "每頁一句工程結論（使用者本人撰寫）",
+      "status": "pending"
+    },
+    {
+      "id": "P6",
+      "zh": "Power BI 延伸分析（若有）",
+      "status": "pending"
+    },
+    {
+      "id": "P7",
+      "zh": "是否公開 .pbix 的決定（預設不公開）",
+      "status": "pending"
+    },
+    {
+      "id": "P8",
+      "zh": "測試日口徑（USERELATIONSHIP）量值是否已建立",
+      "status": "pending"
+    }
+  ],
+  "kpi_crosscheck": []
+}

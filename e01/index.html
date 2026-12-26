@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E01 設備異常分析｜FAU 工程作品集</title>
+<meta name="description" content="AL-03 主動對準異常：SPC 訊號、停機隔離、根因確認、改善措施與改善後監控驗證。">
+<link rel="stylesheet" href="../assets/css/site.css?v=b8fd4f3565">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b6e8a'/%3E%3Cpath d='M4 3h8v2H6v2h5v2H6v4H4z' fill='%23fff'/%3E%3C/svg%3E">
+<script src="../assets/js/file-guard.js?v=b8fd4f3565"></script>
+<script type="module" src="../assets/js/pages/e01.js?v=b8fd4f3565"></script>
+</head>
+<body data-page="e01">
+<main id="main" class="wrap">
+  <section class="block">
+    <h1>E01｜AL-03 主動對準異常</h1>
+    <p class="conclusion" id="conclusion">載入中…</p>
+    <div class="grid g4" id="kpis"></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-story">
+    <h2 id="h-story">從訊號到結案：四個關鍵事件</h2>
+    <ol class="story" id="story"><li class="loading">載入中…</li></ol>
+  </section>
+
+  <section class="block card" aria-labelledby="h-spc">
+    <h2 id="h-spc">① SPC：對準後損耗 I-MR 管制圖（個別值）</h2>
+    <p class="muted">每點＝1 件產品 S04 最後一次對準的四迴路平均插入損耗；點時間＝數值實際可取得的時間。管制界限只用工作日 1–5 建立，屬<strong>初步／教學用界限</strong>，不是產品規格。點選任一點可開啟該產品的完整履歷。</p>
+    <div class="tabs"><div class="seg" id="eq-tabs">
+      <button type="button" data-eq="AL-01" aria-pressed="false">AL-01</button>
+      <button type="button" data-eq="AL-02" aria-pressed="false">AL-02</button>
+      <button type="button" data-eq="AL-03" aria-pressed="true">AL-03</button></div></div>
+    <div class="legend"><span class="s-muted">CL 中心線</span><span class="s-muted l-dash">UCL／LCL（初步）</span><span class="s-bad l-dot">規則 1：超出界限（◇）</span><span class="s-al03 l-dot">規則 2：連續 8 點同側（△）</span></div>
+    <div class="chart" id="spc"></div>
+    <div class="readout" id="readout" aria-live="polite">點選圖上的點可查看該產品。</div>
+    <p class="muted" style="font-size:.85rem" id="spc-note"></p>
+  </section>
+
+  <section class="block card" aria-labelledby="h-cmp">
+    <h2 id="h-cmp">② 改善前後比較（以產品為樣本、依產品投入工作日）</h2>
+    <p class="muted">首次對準量測時尚未點膠，不受 E02 材料試驗影響；但 FPY 會受材料影響，所以改善效果請看「只 ADH-A」欄。調查期樣本少，不單獨下結論。</p>
+    <div class="table-wrap"><table><thead><tr><th>對準設備</th><th>期間</th><th class="n">件數</th><th class="n">首次對準平均</th><th class="n">產品 SD</th><th class="n">FPY（全部材料）</th><th class="n">FPY（只 ADH-A）</th></tr></thead><tbody id="cmp"></tbody></table></div>
+  </section>
+
+  <section class="block grid g2">
+    <div class="card">
+      <h2>③ 症狀分類 ≠ 根因</h2>
+      <div id="symptom"></div>
+    </div>
+    <div class="card">
+      <h2>④ 圍堵範圍</h2>
+      <div id="contain"></div>
+    </div>
+  </section>
+
+  <section class="block card">
+    <h2>⑤ 口徑對帳：同一個「改善後 FPY」為何樣本數差 1 件？</h2>
+    <div id="recon"></div>
+  </section>
+
+  <section class="block card" aria-labelledby="h-tl">
+    <h2 id="h-tl">⑥ 工程事件時間軸（預設顯示全部紀錄；可選擇回放）</h2>
+    <p class="muted">事件分四層：①現象 → ②品質判定（症狀分類）→ ③當時懷疑（假設）→ ④確認根因。預設停在期末，所有紀錄與確認根因都已顯示；需要說明「當時知道什麼」時，可把時點拖回過去回放，上方管制圖會同步只畫到該時點。回放不影響本頁其他結論。</p>
+    <div class="table-wrap"><table><thead><tr><th>資訊種類</th><th>在本頁的位置</th><th>何時可得</th></tr></thead><tbody>
+      <tr><td>當下可觀察的證據</td><td>管制圖的點；時間軸的「現象」「品質判定」</td><td>量測完成、事件記錄的當下</td></tr>
+      <tr><td>當時的工程假設</td><td>時間軸的「當時懷疑」（標示［假設］）</td><td>記錄當下，尚未證實</td></tr>
+      <tr><td>確認後的結論</td><td>本頁上方結論與四個關鍵事件；時間軸的「確認根因」</td><td>確認時點<span class="mono" id="t-confirm"></span>之後</td></tr>
+      <tr><td>模擬器的模型假設</td><td>本頁最後的「模型假設」框</td><td>不是現場可觀察的資訊，是教學用的模型設定</td></tr>
+    </tbody></table></div>
+    <div id="timeline"></div>
+  </section>
+
+  <section class="block">
+    <div class="assume" id="model-assumption">
+      <strong>模擬器的模型假設（教學用設定，不是現場可觀察的資訊）</strong>
+      <div id="model-assumption-body"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="assume">
+      <strong>本頁的證據限制</strong>
+      <ul class="plain">
+        <li>追溯範圍的起點是<strong>監控期首個規則 1 訊號日</strong>（現場可觀察），不是模擬器設定的異常起始時間；網站資料不包含任何模擬器預設真因。</li>
+        <li>由生成器參數推導的模擬事件紀錄數值（例如設備檢查的實測量）在公開資料中已遮蔽，以免洩漏模型設定。</li>
+        <li>管制點與光學量測之間沒有直接的量測編號，兩者的對應是由「最後一次對準的四迴路平均」推導並逐點重算吻合，不是原始資料直接記錄的關係。</li>
+        <li>虛線框事件為模擬事件紀錄（工程假設），沒有原始資料表。</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<noscript><p class="wrap notice">本頁需要啟用 JavaScript。</p></noscript>
+</body>
+</html>

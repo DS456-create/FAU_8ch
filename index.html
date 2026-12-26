@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant" data-root=".">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAU 封裝試量產線｜工程作品集</title>
+<meta name="description" content="矽光子 PIC 與 8 芯 FAU 光纖陣列封裝試量產線的合成資料工程分析作品集：光學損耗、良率口徑、SPC、設備異常與材料比較。">
+<link rel="stylesheet" href="assets/css/site.css?v=b8fd4f3565">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b6e8a'/%3E%3Cpath d='M4 3h8v2H6v2h5v2H6v4H4z' fill='%23fff'/%3E%3C/svg%3E">
+<script src="assets/js/file-guard.js?v=b8fd4f3565"></script>
+<script type="module" src="assets/js/pages/home.js?v=b8fd4f3565"></script>
+</head>
+<body data-page="home">
+<main id="main" class="wrap">
+  <section class="block">
+    <h1>矽光子 PIC × 8 芯 FAU 封裝試量產線分析</h1>
+    <p class="lede">以一條<strong>合成資料</strong>模擬的 8 站封裝產線（<span id="n-units">—</span> 件產品、<span id="n-period">—</span>）練習量產工程分析：光學插入損耗計算、良率口徑、SPC（統計製程管制）、設備異常追溯、材料比較與改善驗證。每個數字都可以展開看公式、分子與分母。資料性質與限制見頁首「ⓘ 資料說明」。</p>
+  </section>
+
+  <section class="block" aria-labelledby="h-modes">
+    <h2 id="h-modes">兩種展示模式（同一份資料、同一套計算）</h2>
+    <div class="modes">
+      <a href="quality/" id="mode-a"><div class="card"><div class="k">A｜工程分析模式</div><h3>完整互動網站（目前這個模式）</h3><p class="muted">自主瀏覽、多條件篩選、SPC、事件回放、單件產品履歷、原始量測明細與驗算。適合 GitHub 訪客與深入查證。</p></div></a>
+      <a href="presentation/" id="mode-b"><div class="card"><div class="k">B｜面試展示模式 ▶</div><h3>Reveal.js 簡報：沿製程與異常調查順序說明</h3><p class="muted">13 張連續投影片：← → 或空白鍵逐張換頁、Esc 總覽、F 全螢幕、S 講者備註；每張投影片的結論一進頁就完整顯示，圖表可點選並直接開啟產品履歷，返回時回到原投影片。</p></div></a>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-kpi">
+    <h2 id="h-kpi">核心 KPI（全部資料，依產品投入日）</h2>
+    <div class="grid g4" id="kpis"><p class="loading">載入中…</p></div>
+    <p class="muted" style="font-size:.88rem;margin-top:10px">FPY（首次測試良率）與最終入庫良率的<strong>分母不同</strong>：前者是進入 S07 首測的產品，後者是全部投入產品。</p>
+  </section>
+
+  <section class="block" aria-labelledby="h-events">
+    <h2 id="h-events">兩個工程事件</h2>
+    <div class="grid g2" id="event-cards"><p class="loading">載入中…</p></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-map">
+    <h2 id="h-map">展示區塊與對應能力</h2>
+    <div class="section-nav">
+      <a href="process/"><div class="card"><div class="k">① 八站製程</div><h3>FAU 封裝流程互動導覽</h3><p class="muted">8 個製程站、12 台設備、各站件數流向、重工規則。能力：製程理解與追溯。</p></div></a>
+      <a href="unit/"><div class="card"><div class="k">★ 產品履歷</div><h3>單件產品完整工程履歷</h3><p class="muted">任一產品：八站過站時間、四條光學迴路、固化前後 ΔIL、材料與固化批次、SPC 管制點、工程事件。能力：產品追溯。</p></div></a>
+      <a href="quality/"><div class="card"><div class="k">② 品質儀表板</div><h3>良率與產能口徑</h3><p class="muted">FPY、入庫良率、不良 Pareto、稼動率、Cycle Time；含常見計算錯誤對照。能力：KPI 口徑與資料治理。</p></div></a>
+      <a href="e01/"><div class="card"><div class="k">③ E01 設備異常</div><h3>AL-03 主動對準異常</h3><p class="muted">SPC 訊號 → 懷疑 → 圍堵 → 根因確認 → 改善驗證。能力：異常分析與工程判斷。</p></div></a>
+      <a href="e02/"><div class="card"><div class="k">④ E02 材料固化</div><h3>ADH-A vs ADH-B</h3><p class="muted">同期對照、同件同迴路配對、以產品為樣本、分層排除設備因素。能力：實驗設計與統計推論。</p></div></a>
+      <a href="physics/"><div class="card"><div class="k">⑤ 物理與限制</div><h3>光學損耗計算與研究限制</h3><p class="muted">dBm／mW、插入損耗、相對對準耦合效率、逐步驗算、模型限制與來源查證狀態。能力：光學基礎與研究誠信。</p></div></a>
+      <a href="data/"><div class="card"><div class="k">⑥ 資料與驗算</div><h3>每個數字都可在瀏覽器重算</h3><p class="muted">公開資料範圍、檔案雜湊、KPI 與產品明細的即時重算比對。能力：資料治理與可追溯性。</p></div></a>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-val">
+    <h2 id="h-val">資料可信度</h2>
+    <div class="card" id="validation"><p class="loading">載入中…</p></div>
+  </section>
+</main>
+<noscript><p class="wrap notice">本網站需要啟用 JavaScript 才能讀取資料與計算 KPI。</p></noscript>
+</body>
+</html>

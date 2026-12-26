@@ -1,0 +1,305 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>QA</title></head><body>
+<iframe id="f" style="width:390px;height:900px;border:0"></iframe><pre id="out"></pre>
+<script>
+const f=document.getElementById('f'),out=document.getElementById('out'),R=[];
+const log=(ok,msg)=>{R.push((ok?'PASS ':'FAIL ')+msg);out.textContent=R.join('\n');};
+const load=(u,w=390)=>new Promise(res=>{f.style.width=w+'px';f.onload=()=>{const t0=Date.now();const iv=setInterval(()=>{const d=f.contentDocument;if(d&&d.documentElement.dataset.ready||Date.now()-t0>15000){clearInterval(iv);res(d);}},100);};f.src='../../'+u;});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{try{
+ for(const p of ['index.html','process/','quality/','unit/','e01/','e02/','physics/','data/']){
+   const d=await load(p);const e=d.documentElement;
+   log(e.scrollWidth<=e.clientWidth+1, `390px 無水平溢出 /${p}（scrollWidth ${e.scrollWidth}, clientWidth ${e.clientWidth}）`);
+ }
+ let d=await load('index.html');
+ const mb=d.querySelector('.menu-btn'),nav=d.getElementById('site-nav');
+ log(mb.offsetParent!==null && getComputedStyle(nav).display==='none','手機版：選單按鈕可見、導覽預設收合');
+ mb.click(); await wait(50);
+ log(nav.classList.contains('open')&&mb.getAttribute('aria-expanded')==='true'&&getComputedStyle(nav).display!=='none','手機版：點選單按鈕後導覽展開（aria-expanded=true）');
+ const links=[...nav.querySelectorAll('a')].map(a=>a.getAttribute('href'));log(links.length===9&&!links.some(h=>/powerbi/i.test(h))&&links.some(h=>h.endsWith('presentation/'))&&links.some(h=>h.endsWith('unit/')),'導覽連結 9 個（8 頁＋面試展示，無 Power BI）：'+links.join(' '));
+ d=await load('index.html',1366); log(getComputedStyle(d.querySelector('.menu-btn')).display==='none' && getComputedStyle(d.getElementById('site-nav')).display!=='none','桌面版：導覽列直接顯示、無選單按鈕');
+ d=await load('process/',1366);
+ d.querySelector('#flow [data-id="S04"]').click(); await wait(50);
+ log(d.querySelector('#detail h2').textContent.includes('S04') && d.querySelector('#flow [data-id="S04"]').getAttribute('aria-pressed')==='true','製程頁：點 S04 → 顯示 S04 細節');
+ d.querySelector('[data-mode="time"]').click(); await wait(50);
+ log(d.querySelector('#flow [data-id="S05"] .sval').textContent.includes('分鐘'),'製程頁：切換「名義處理時間」標註');
+ d=await load('quality/',1366);
+ d.querySelector('#basis [data-v="FIRST_TEST_DATE"]').click();
+ const fr=d.getElementById('from'),to=d.getElementById('to');fr.value='2026-07-08';fr.dispatchEvent(new Event('change'));to.value='2026-07-14';to.dispatchEvent(new Event('change'));await wait(100);
+ const k=d.querySelector('#kpis .kpi');log(k.textContent.includes('96.35%')&&k.textContent.includes('290 / 301'),'品質頁：測試日口徑 07/08–07/14 FPY = 290/301 = 96.35%（AT-D03）→ '+k.querySelector('.value').textContent);
+ log(d.querySelectorAll('#kpis .kpi')[1].textContent.includes('不適用'),'品質頁：測試日口徑下最終入庫良率顯示「不適用」');
+ d.querySelector('#basis [data-v="INPUT_DATE"]').click();d.getElementById('reset').click();
+ const al=d.getElementById('aligner');al.value='AL-03';al.dispatchEvent(new Event('change'));await wait(100);
+ log(d.getElementById('count').textContent.includes('362'),'品質頁：對準設備 AL-03 → 已選 362 件（AT-E01）');
+ al.value='NONE';al.dispatchEvent(new Event('change'));await wait(100);
+ log(d.getElementById('count').textContent.includes('14'),'品質頁：未對準 → 14 件');
+ d=await load('e01/',1366);
+ const rg=d.querySelector('#timeline input[type=range]');const set=i=>{rg.value=i;rg.dispatchEvent(new Event('input'));};
+ const stopsTxt=()=>d.querySelector('#timeline .now').textContent;
+ // 找到 07-16 10:00 的時點（根因確認前）
+ let i;for(i=0;i<=+rg.max;i++){set(i);if(stopsTxt().startsWith('2026-07-16 10:00'))break;}
+ let html=d.getElementById('timeline').textContent;
+ log(!html.includes('確認：AL-03 Y 軸回程誤差')&&!html.includes('EV-E01-06'),'E01 時間軸：07/16 10:00 時看不到確認根因與 EV-E01-06');
+ const vt=()=>d.getElementById('main').innerText;
+ // W2-2-R1：回放只影響時間軸與管制圖；結論、四個關鍵事件、模型假設在任何回放時點都完整顯示（不得刻意隱藏）
+ log(!d.getElementById('posthoc-gate')&&/Y 軸回程誤差/.test(d.getElementById('conclusion').innerText)&&d.querySelectorAll('#story li').length===4&&/Y 軸回程誤差/.test(d.getElementById('story').innerText)&&/−Y/.test(d.getElementById('model-assumption').innerText),'E01：回放到 07/16 10:00 時，上方結論、四個關鍵事件（含根因）與模型假設仍完整顯示');
+ const nPts=d.querySelectorAll('#spc .pt').length;
+ for(i=0;i<=+rg.max;i++){set(i);if(stopsTxt().startsWith('2026-07-17 16:00'))break;}
+ html=d.getElementById('timeline').textContent;
+ log(html.includes('確認：AL-03 Y 軸回程誤差'),'E01 時間軸：07/17 16:00 確認根因出現');
+ log(/−Y/.test(d.getElementById('model-assumption').innerText)&&d.getElementById('model-assumption').offsetHeight>0,'E01：07/17 16:00 模型假設仍顯示（與回放時點無關）');
+ {const sp=d.getElementById('spc'),dom=[];for(let j=0;j<=+rg.max;j++){set(j);dom.push([+sp.dataset.y0,+sp.dataset.y1,sp.dataset.cutoff]);}
+  const mono=dom.every((v,j)=>!j||(v[0]<=dom[j-1][0]+1e-9&&v[1]>=dom[j-1][1]-1e-9));
+  const f=dom[0],e=dom[dom.length-1];
+  log(mono&&f[1]<e[1],'E01 SPC：Y 軸範圍只隨已取得的點擴大（'+f[2].slice(5,16)+' ['+f[0]+', '+f[1]+'] → 期末 ['+e[0]+', '+e[1]+']），早期時點未使用未來量測值');
+  const pts=[...sp.querySelectorAll('.pt')].length;log(pts>0,'E01 SPC：期末仍可畫出全部點（'+pts+'）');}
+ set(+rg.max);log(d.querySelectorAll('#spc .pt').length>nPts,'E01：時間軸拖到期末，管制圖點數增加（'+nPts+' → '+d.querySelectorAll('#spc .pt').length+'）');
+ d.querySelector('#eq-tabs [data-eq="AL-01"]').click();await wait(50);log(d.getElementById('spc-note').textContent.startsWith('AL-01'),'E01：切換 AL-01 管制圖');
+ d.querySelector('#spc .pt').dispatchEvent(new MouseEvent('click'));await wait(50);log(/U26/.test(d.getElementById('readout').textContent),'E01：點管制點顯示產品明細');
+ d=await load('physics/',1366);
+ {const lc=d.getElementById('limit-cards');log(!lc.querySelector('details')&&/−Y/.test(lc.innerText)&&!!lc.querySelector('[data-event="E01"]'),'物理頁：E01 模型假設直接顯示（不收合、不需先看時間軸）');}
+ const dx=d.getElementById('dx');dx.value='1.2';dx.dispatchEvent(new Event('input'));await wait(50);
+ log(/比完美對準多(0\.99[0-9]|1\.00[0-9])/.test(d.getElementById('coup-out').textContent.replace(/\s/g,'')),'物理頁：Δx = 1.2 μm → 損耗增加約 1 dB');
+ const ex=d.getElementById('ex');ex.value='5';ex.dispatchEvent(new Event('change'));await wait(50);
+ log(d.querySelectorAll('#steps .pass').length===10,'物理頁：示例 6 逐步驗算 10/10 一致');
+ d=await load('e02/',1366);d.querySelector('#strat [data-v="Cure_Oven_ID"]').click();await wait(50);
+ log(d.getElementById('matrix').textContent.includes('OV-01'),'E02：分層切換為烘烤爐');
+
+ // ---------- W1.1 追加：逐一操作每類按鈕 ----------
+ d=await load('index.html',1366);
+ const tb=d.querySelector('.theme-btn'),thm=()=>d.documentElement.dataset.theme||'auto';const th=[thm()];for(let k=0;k<3;k++){tb.click();th.push(thm());}
+ log(th.join()==='auto,dark,light,auto','主題按鈕循環：'+th.join('→'));
+ const det=d.querySelector('details.formula');det.querySelector('summary').click();await wait(50);log(det.open&&det.querySelector('.fbody').offsetHeight>0,'KPI「公式與口徑」可展開');
+ {const dn=d.querySelector('details.data-note');log(!d.querySelector('.synthetic')&&dn&&!dn.open&&!/資料性質：/.test(d.getElementById('main').innerText),'資料聲明收納：無整頁橫幅、首頁無重複的資料性質區塊；頁首有收合的「資料說明」');
+  dn.querySelector('summary').click();await wait(50);log(dn.open&&/合成製程模擬資料/.test(dn.innerText)&&!!dn.querySelector('a[href$="physics/#limits"]'),'「資料說明」可展開：資料性質、假設與限制連結');
+  d.body.click();await wait(50);log(!dn.open,'「資料說明」點其他位置自動收合');}
+ d=await load('process/',1366);const s1=d.querySelector('#flow [data-id="S01"]');s1.focus();s1.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));await wait(50);
+ log(d.querySelector('#flow [data-id="S02"]').getAttribute('aria-pressed')==='true','製程頁：方向鍵 → 移到 S02');
+ d=await load('quality/',1366);
+ d.querySelector('#basis [data-v="FIRST_TEST_DATE"]').click();await wait(80);
+ const na=[...d.querySelectorAll('#kpis .kpi .value')].filter(v=>v.textContent==='不適用').length;
+ log(na===7,'品質頁：測試日口徑下除 FPY 外 7 張卡顯示「不適用」（實際 '+na+'）');
+ d.getElementById('reset').click();await wait(80);
+ log(d.getElementById('count').textContent.includes('1,200')&&d.querySelector('#kpis .kpi .value').textContent==='97.72%','品質頁：重設 → 1,200 件、FPY 97.72%');
+ const c0=d.getElementById('cycle').textContent;d.querySelector('#ct-scope [data-v="stored"]').click();await wait(80);
+ log(d.getElementById('cycle').textContent!==c0&&/中位數 5\.13/.test(d.getElementById('cycle').textContent),'品質頁：Cycle Time「只算已入庫」中位數 5.13（AT-A21）');
+ d=await load('e01/',1366);
+ const now=()=>d.querySelector('#timeline .now').textContent;const n0=now();
+ d.querySelector('#timeline [data-act="prev"]').click();const n1=now();d.querySelector('#timeline [data-act="next"]').click();const n2=now();
+ log(n0!==n1&&n2===n0,'E01 時間軸：◀／▶ 可前後切換（'+n1+' ↔ '+n2+'）');
+ const pb=()=>d.querySelector('#timeline [data-act="play"]');pb().click();const p1=now();await wait(1900);const p2=now();const lbl=pb().textContent;pb().click();
+ log(p1!==p2&&lbl==='暫停'&&pb().textContent==='從頭播放','E01 時間軸：「從頭播放」自動前進並可暫停（'+p1+' → '+p2+'）');
+ {set(0);await wait(30);log(/Y 軸回程誤差/.test(d.getElementById('story').innerText)&&d.querySelectorAll('#kpis .kpi').length===4&&!d.querySelector('#main [hidden]'),'E01：回放到最早時點，結論與改善結果仍可直接看到（頁面無 hidden 區塊）');set(+rg.max);}
+ d=await load('e02/',1366);const r2=d.querySelector('#timeline input[type=range]');r2.value=0;r2.dispatchEvent(new Event('input'));await wait(50);
+ log(!d.getElementById('timeline').textContent.includes('統計層級確認'),'E02 時間軸：起點時看不到 07/24 的確認結論');
+ d=await load('data/',1366);d.getElementById('run').click();for(let k=0;k<100&&!d.documentElement.dataset.acceptance;k++)await wait(100);
+ const acc=d.documentElement.dataset.acceptance||'';log(acc&&acc.split('/')[0]===acc.split('/')[1],'資料頁：「執行驗收」按鈕 → '+acc);
+ d=await load('index.html');d.querySelector('.menu-btn').click();[...d.querySelectorAll('#site-nav a')].find(x=>x.textContent.includes('E02')).click();await wait(2000);
+ log(f.contentWindow.location.pathname.endsWith('/e02/'),'手機選單連結可導向 E02 頁');
+
+ // ================= W2-1／W2-2 追加 =================
+ const navTo=(fn)=>new Promise(res=>{f.onload=()=>{const t0=Date.now();const iv=setInterval(()=>{const d=f.contentDocument;if(d&&d.documentElement.dataset.ready||Date.now()-t0>20000){clearInterval(iv);res(d);}},100);};fn();});
+ const waitFor=async(cond,ms=8000)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(cond())return true;}catch(e){}await wait(80);}return false;};
+ let EXP=null;for(const u of ['../../__qa__/expected.json','../../audit/W2_REPRESENTATIVE_EXPECTED.json'].map(x=>new URL(x,location.href).href)){try{const r=await fetch(u);if(r.ok){EXP=await r.json();break;}}catch(e){}}
+ log(!!EXP,'代表產品預期值（Excel 以 openpyxl 獨立計算）已載入：'+(EXP?EXP.representatives.length+' 件':'無'));
+ // --- 代表產品逐欄比對：產品履歷頁 window.__unitView ↔ Excel 預期值
+ if(EXP){for(const R of EXP.representatives){
+   d=await load('unit/?id='+R.id,1366); await waitFor(()=>f.contentWindow.__unitView&&f.contentWindow.__unitView.id===R.id);
+   const V=f.contentWindow.__unitView, diffs=[];
+   const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+   for(const k of ['ops','meas','loops','stationsEntered','skipped','retestCount','batch','batchUnits','events','holdReview','cycleHr'])if(!eq(V[k],R[k]))diffs.push(k+':'+JSON.stringify(V[k])+'≠'+JSON.stringify(R[k]));
+   R.loopView.forEach((l,i)=>{for(const k of Object.keys(l))if(!eq(V.loopView[i][k],l[k]))diffs.push(l.loop+'.'+k+':'+V.loopView[i][k]+'≠'+l[k]);});
+   const vs=V.spc.map(x=>({chart:x.chart,value:x.value,signal:x.signal})).sort((a,b)=>a.chart<b.chart?-1:1);if(!eq(vs,R.spc))diffs.push('spc');
+   if(V.spc.some(x=>!x.matches))diffs.push('spc 推導不吻合');
+   log(!diffs.length,`產品履歷逐欄比對 ${R.label} ${R.id}（過站 ${R.ops}、量測 ${R.meas}、迴路 ${R.loops}、SPC ${R.spc.length}、事件 ${R.events.length}）`+(diffs.length?' 差異：'+diffs.slice(0,5).join('；'):''));
+ }}
+ // --- 前段判退：未經過站點、不適用、無量測
+ d=await load('unit/?id=U260703-006',1366);
+ log(d.querySelectorAll('#flow li.skipped').length===4&&/不適用（未進入 S07）/.test(d.getElementById('head').textContent)&&!!d.querySelector('#loopchart .pending-box'),'產品履歷：前段判退 → S04–S07 標示未經過、重測次數「不適用」、無光學量測（不顯示 0）');
+ // --- 搜尋：精確、部分編號、找不到
+ d=await load('unit/',1366);
+ const q=d.getElementById('q');q.value='0715-003';d.getElementById('search').requestSubmit();await waitFor(()=>d.documentElement.dataset.unit==='U260715-003');
+ log(d.documentElement.dataset.unit==='U260715-003','產品搜尋：輸入部分編號 0715-003 → U260715-003');
+ q.value='0715-01';d.getElementById('search').requestSubmit();await wait(150);
+ log(d.querySelectorAll('#suggest button').length>1,'產品搜尋：模糊輸入 0715-01 → 顯示 '+d.querySelectorAll('#suggest button').length+' 件候選');
+ q.value='X999';d.getElementById('search').requestSubmit();await wait(150);
+ log(/找不到/.test(d.getElementById('suggest').textContent),'產品搜尋：不存在的編號 → 明確顯示找不到');
+ // --- 任一產品：抽查 1,200 件中的多件可建立履歷
+ {const ids=['U260701-001','U260710-020','U260722-040','U260728-030'];let ok=0;for(const id of ids){d=await load('unit/?id='+id,1366);if(f.contentWindow.__unitView&&f.contentWindow.__unitView.id===id)ok++;}
+  log(ok===ids.length,'產品履歷：不同日期的產品都可直接以網址 ?id= 進入（'+ok+'/'+ids.length+'）');}
+ // --- 量測點選：原始紀錄與 IL＝Pref−Pout 驗算
+ d=await load('unit/?id=U260701-046',1366);d.querySelector('#loopchart .pt').dispatchEvent(new MouseEvent('click'));await wait(60);
+ log(/IL = P/.test(d.getElementById('meas-readout').textContent)&&/✓/.test(d.getElementById('meas-readout').textContent),'產品履歷：點迴路圖的點 → 顯示量測原始紀錄與 IL = Pref − Pout 驗算 ✓');
+ // --- E01 管制點 → 產品履歷 → 返回並恢復設備與已選產品
+ d=await load('e01/',1366);d.querySelector('#eq-tabs [data-eq="AL-01"]').click();await wait(60);
+ d.querySelector('#spc .pt').dispatchEvent(new MouseEvent('click'));await wait(60);
+ const pickU=d.getElementById('readout').querySelector('strong').textContent, lk=d.getElementById('to-unit');
+ log(!!lk&&/from=e01/.test(decodeURIComponent(lk.href))&&/eq=AL-01/.test(decodeURIComponent(lk.href)),'E01：管制點讀值出現「開啟產品履歷」，返回位置含設備 AL-01 與已選產品');
+ d=await navTo(()=>lk.click());await waitFor(()=>f.contentWindow.__unitView);
+ log(f.contentWindow.__unitView&&f.contentWindow.__unitView.id===pickU&&!d.getElementById('back').hidden,'E01 → 產品履歷：開啟 '+pickU+'，並顯示返回按鈕「'+d.getElementById('back').textContent+'」');
+ d=await navTo(()=>d.getElementById('back').click());await wait(200);
+ log(d.querySelector('#eq-tabs [data-eq="AL-01"]').getAttribute('aria-pressed')==='true'&&d.getElementById('readout').textContent.includes(pickU),'產品履歷 → 返回 E01：恢復 AL-01 管制圖與已選產品 '+pickU);
+ // --- 品質頁不良品 → 產品履歷 → 返回保留篩選
+ d=await load('quality/',1366);const al2=d.getElementById('aligner');al2.value='AL-03';al2.dispatchEvent(new Event('change'));await wait(120);
+ const ql=d.querySelector('#defect-units a');
+ log(!!ql&&/aligner=AL-03/.test(decodeURIComponent(ql.href)),'品質頁：不良品清單可連到產品履歷，返回位置帶篩選條件');
+ d=await navTo(()=>ql.click());d=await navTo(()=>d.getElementById('back').click());await wait(150);
+ log(d.getElementById('count').textContent.includes('362')&&d.getElementById('aligner').value==='AL-03','產品履歷 → 返回品質頁：篩選 AL-03（362 件）保留');
+ // --- 面試展示模式（Reveal.js）
+ const deck=()=>f.contentWindow.__deck;
+ const key=(k,code)=>f.contentDocument.dispatchEvent(new KeyboardEvent('keydown',{key:k,keyCode:code,which:code,bubbles:true}));
+ d=await load('presentation/',1366);
+ // W2-2-R3：13 張同一層、連續播放（不再分主章節／子章節）
+ const ORDER='a1,a2,b1,b2,c1,c2,c3,c4,e02plan,e02,phys,valid,d1';
+ log(!!deck()&&deck().getTotalSlides()===13&&d.querySelectorAll('.reveal .slides > section').length===13&&d.querySelectorAll('.reveal .slides section section').length===0&&[...d.querySelectorAll('.reveal .slides .sl')].map(x=>x.parentElement.id).join()===ORDER,'面試展示：Reveal.js 載入，13 張連續投影片、同一層無子章節（'+[...d.querySelectorAll('.reveal .slides .sl')].map(x=>x.parentElement.id).join('→')+'）');
+ log(d.querySelectorAll('.reveal .fragment').length===0,'面試展示：沒有任何 fragment（逐步顯示）元素，結論進頁即完整顯示');
+ key('ArrowRight',39);await wait(500);const i1=deck().getIndices();key('ArrowDown',40);await wait(500);const i2=deck().getIndices();
+ log(i1.h===1&&i1.v===0&&i2.h===2&&i2.v===0,'面試展示：→ 與 ↓ 都是下一張（'+JSON.stringify(i1)+' → '+JSON.stringify(i2)+'）');
+ key('ArrowLeft',37);await wait(500);const i3=deck().getIndices();key('ArrowUp',38);await wait(500);log(i3.h===1&&deck().getIndices().h===0,'面試展示：← 與 ↑ 都是上一張');
+ key('Escape',27);await wait(400);const ov=deck().isOverview();key('Escape',27);await wait(400);
+ log(ov&&!deck().isOverview(),'面試展示：Esc 開啟／關閉章節總覽');
+ deck().slide(0,0);await wait(300);
+ // 共用計算一致：簡報 KPI 與首頁 KPI（同一個 bundle()）
+ {const pk=[...d.querySelectorAll('#b1-kpis .val')].map(x=>x.textContent.trim()), pf=[...d.querySelectorAll('#b1-kpis .frac')].map(x=>x.textContent.trim());
+  const c1=[...d.querySelectorAll('#c1-kpis .val')].map(x=>x.textContent.trim());
+  const h=await load('index.html',1366);const hk=[...h.querySelectorAll('#kpis .kpi')].map(x=>x.textContent.replace(/\s+/g,''));
+  const e=await load('e01/',1366);const ek=[...e.querySelectorAll('#kpis .kpi .value')].map(x=>x.textContent.replace(' dB','').trim());
+  log(hk[1].includes(pk[0])&&hk[1].includes(pf[0].replace(/\s+/g,''))&&hk[2].includes(pk[1])&&hk[2].includes(pf[1].replace(/\s+/g,'')),'兩種模式計算一致：FPY '+pk[0]+'（'+pf[0]+'）、入庫良率 '+pk[1]+'（'+pf[1]+'）與工程分析模式首頁相同');
+  log(c1[0]===ek[0]&&c1[1]===ek[1]&&c1[2]===ek[2],'兩種模式計算一致：AL-03 三期首次對準平均 '+c1.slice(0,3).join('／')+' 與 E01 頁相同');}
+ // 互動圖表：B2 切換設備、點日期
+ d=await load('presentation/#/b2',1366);await waitFor(()=>d.querySelector('#b2-chart svg'));
+ d.querySelector('#b2-eq [data-v="AL-03"]').click();await wait(150);d.querySelectorAll('#b2-chart .pt')[9].dispatchEvent(new MouseEvent('click'));await wait(60);
+ log(d.getElementById('b2-chart').dataset.eq==='AL-03'&&/AL-03：首次合格/.test(d.getElementById('b2-readout').textContent),'面試展示 B2：切換 AL-03 並點選日期 → '+d.getElementById('b2-readout').textContent.replace(/\s+/g,' ').slice(0,60));
+ // C2 管制點 → 產品履歷 → 返回原章節
+ await load('index.html',1366); d=await load('presentation/#/c2',1366);await waitFor(()=>d.querySelector('#c2-chart svg'));
+ log(deck().getCurrentSlide().id==='c2'&&deck().getIndices().h===5,'面試展示：網址 #/c2 直接進入 E01 管制圖（第 6 張）');
+ const sigPt=[...d.querySelectorAll('#c2-chart .pt')].find(n=>n.getAttribute('class').includes('s-bad'));sigPt.dispatchEvent(new MouseEvent('click'));await wait(80);
+ const cl=d.getElementById('c2-link');const cu=d.getElementById('c2-readout').querySelector('b').textContent;
+ log(!!cl&&decodeURIComponent(cl.href).includes('from=presentation/#/c2'),'面試展示 C2：點選訊號點 '+cu+' → 出現「開啟完整產品履歷」，返回位置 presentation/#/c2');
+ d=await navTo(()=>cl.click());await waitFor(()=>f.contentWindow.__unitView);
+ log(f.contentWindow.__unitView.id===cu&&/面試展示/.test(d.getElementById('back').textContent),'面試展示 → 產品履歷 '+cu+'，返回按鈕：'+d.getElementById('back').textContent);
+ d=await navTo(()=>d.getElementById('back').click());await waitFor(()=>deck()&&deck().getCurrentSlide().id==='c2');
+ log(deck().getCurrentSlide().id==='c2'&&f.contentWindow.location.hash==='#/c2','產品履歷 → 返回面試展示：回到原投影片 #/c2');
+ // C3 代表性產品（按需載入明細；與產品履歷同一個 unitHistory／drawLoopChart）
+ await load('index.html',1366); d=await load('presentation/#/c3',1366);await waitFor(()=>d.getElementById('c3-chart').dataset.unit,15000);
+ const c3u=d.getElementById('c3-chart').dataset.unit;
+ log(!!c3u&&d.querySelectorAll('#c3-chart .pt').length>=12&&!!d.getElementById('c3-link'),'面試展示 C3：按需載入明細並畫出 '+c3u+' 四迴路圖（'+d.querySelectorAll('#c3-chart .pt').length+' 點）');
+ log(EXP&&EXP.representatives.find(r=>r.key==='e01scrap').id===c3u&&c3u==='U260709-008','面試展示 C3：代表產品與 Excel 獨立篩選結果相同（E01 範圍、隔離前已報廢：'+c3u+'）');
+ // 講者備註、總覽繪圖
+ log(d.querySelectorAll('.reveal aside.notes').length===13&&[...d.querySelectorAll('.reveal .slides > section')].every(s=>s.querySelector('aside.notes')),'面試展示：13 張投影片都有講者備註（'+d.querySelectorAll('.reveal aside.notes').length+'）');
+ // 首頁模式入口
+ d=await load('index.html',1366);log(!!d.getElementById('mode-a')&&d.getElementById('mode-b').getAttribute('href')==='presentation/','首頁：工程分析模式／面試展示模式兩個入口');
+
+ // ================= W2-2-R1 追加 =================
+ // 公開頁面不顯示內部驗收編號／公式識別碼／開發階段文字；驗收結果仍保留在 data-check 屬性（測試用）
+ {const bad=[];for(const p of ['index.html','process/','quality/','unit/?id=U260708-021','e01/','e02/','physics/']){const x=await load(p,1366);await wait(150);const tx=x.body.innerText;
+   const m=tx.match(/AT-[A-Z]\d{2}|符合驗收值|（K\d{2}）|\bK\d{2}\b|W[12]-\d|W1\.\d|規劃於下一版|KPI_CONTRACT|KPI_ACCEPTANCE_TESTS/);if(m)bad.push(p+':'+m[0]);}
+  log(!bad.length,'公開頁面無內部驗收編號、公式識別碼、開發階段文字'+(bad.length?'：'+bad.join('；'):''));}
+ d=await load('index.html',1366);{const ks=[...d.querySelectorAll('#kpis .kpi')];log(ks.length===4&&ks.every(k=>k.dataset.check==='ok'&&k.dataset.at)&&!!d.querySelector('#kpis details.formula summary'),'首頁 KPI：驗收比對結果保留於 data-check（4/4 ok），公式、分子分母仍可展開');}
+ // 工程證據仍可查閱：公式、分子分母、規格／管制界限、原始量測、推導限制
+ d=await load('unit/?id=U260708-021',1366);await waitFor(()=>f.contentWindow.__unitView);
+ log(/推導關係/.test(d.body.innerText)&&!!d.getElementById('raw-opt')&&!!d.getElementById('formulas')&&/UCL/.test(d.body.innerText),'產品履歷：SPC 推導關係標示、原始量測表、公式與管制界限仍保留');
+ // 製程頁產品流向圖：前段判退分支、重工迴圈、件數與紀錄數分開
+ d=await load('process/',1366);{const rf=d.getElementById('route-flow');const tx=rf.querySelector('svg').textContent;
+  log(rf.dataset.rejected==='14'&&/直接進入 S08/.test(tx)&&/重新對準 28 件/.test(tx)&&/確認重測 27 件/.test(tx)&&/1,214 筆紀錄/.test(tx),'製程頁：產品流向圖顯示前段判退 14 件直達 S08、重新對準 28、確認重測 27，件數與紀錄數分開');
+  rf.querySelector('g[data-id="S05"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));await wait(80);log(d.querySelector('#detail h2').textContent.includes('S05'),'製程頁：點流向圖 S05 → 顯示 S05 細節');}
+ // 面試展示 C1：四張事件卡片同時完整顯示、內容與 E01 頁同源
+ await load('index.html',1366);d=await load('presentation/#/c1',1366);await waitFor(()=>d.querySelectorAll('#c1-steps li').length===4);
+ {const li=[...d.querySelectorAll('#c1-steps li')];const op=li.map(x=>getComputedStyle(x).opacity);const tr=li.filter(x=>x.scrollHeight>x.clientHeight+1||/…/.test(x.textContent));
+  const e=await load('e01/',1366);const st=[...e.querySelectorAll('#story li')].map(x=>x.querySelector('dl').textContent.replace(/\s+/g,''));
+  const ps=li.map(x=>x.querySelector('dl').textContent.replace(/\s+/g,''));
+  log(op.every(o=>o==='1')&&!tr.length&&li.map(x=>x.dataset.step).join()==='signal,hold,root,close','面試展示 C1：四張事件卡片（訊號／停機隔離／根因與改善／監控結案）進頁即完整顯示、無截斷');
+  log(JSON.stringify(st)===JSON.stringify(ps),'兩種模式一致：E01 四個關鍵事件的內容（工程分析模式 E01 頁 ↔ 簡報 C1）逐字相同');}
+ // ================= W2-2-R2 追加 =================
+ // 預期值＝tools/verify_story_evidence.py 直接讀 Excel 計算（不經網站計算核心）
+ let EV2=null;for(const u of ['../../__qa__/evidence.json','../../audit/W2_2_R2_EVIDENCE_EXPECTED.json'].map(x=>new URL(x,location.href).href)){try{const r=await fetch(u);if(r.ok){EV2=await r.json();break;}}catch(e){}}
+ log(!!EV2&&EV2.checks.every(c=>c.ok),'簡報工程證據預期值（Excel 獨立計算）已載入，且其 '+(EV2?EV2.checks.length:0)+' 項檢查全數通過');
+ const nz=s=>s.replace(/−/g,'-').replace(/\s+/g,'');const f3=v=>Number(v).toFixed(3);
+ await load('index.html',1366);d=await load('presentation/#/c2',1366);await waitFor(()=>d.querySelectorAll('#c2-evi .ev-row').length===6);
+ {const got=[...d.querySelectorAll('#c2-evi .ev-row')].map(x=>x.dataset.k+'/'+x.dataset.n+(x.textContent.includes(x.dataset.k+'/'+x.dataset.n)&&/%/.test(x.textContent)?'':'!'));const y=EV2.yshift;
+  const exp=[y.al03_base,y.al03_abn,y.al03_imp,y.al01_abn,y.al02_abn,y.al03_abn].map(v=>v.k+'/'+v.n);const t=nz(d.getElementById('c2-evi').textContent);
+  log(got.join()===exp.join(),'C2 Y 偏移證據：件數與分母同 Excel、比例與件數同時顯示：'+got.join('、'));
+  log(t.includes('異常期'+y.al03_abn.ng_all+'件首測不合格')&&t.includes('全部落在這'+y.al03_abn.k+'件內')&&/統計關聯/.test(t)&&/根因假設/.test(t)&&/情境設定/.test(t)&&/改善驗證/.test(t)&&/非長期證明/.test(t),'C2：9 件首測不合格全在 28 件內；統計關聯／根因假設／情境設定／改善驗證四層分開標示');}
+ {const c1=nz(d.querySelector('#c1-steps [data-step="hold"]').textContent);
+  log(nz(d.querySelector('#c1-steps [data-step="signal"]').textContent).includes('量測7/810:22→發現7/811:22'),'C1：首個訊號標明量測 10:22 與發現 11:22 兩個時間');
+  log(c1.includes('7/810:22')&&c1.includes('累積'+EV2.spc.cum_0710+'點超界')&&c1.includes('累積'+EV2.spc.cum_0714+'點')&&/待檢討/.test(c1)&&/沒有紀錄/.test(c1),'C1：處置落差（7/8 → 7/10 累積 7 點 → 7/14 停機 26 點）標為待檢討，且明示原因沒有紀錄');
+  const bad=[];for(const p of ['index.html','e01/','unit/?id=U260708-021','presentation/']){const x=await load(p,1366);await wait(200);const tx=x.getElementById('main').textContent;if(/首次 ?SPC ?訊號|首次訊號日/.test(tx.replace(/自 07\/08 首次訊號日起|追溯範圍＝首次訊號日/g,'')))bad.push(p);}
+  log(!bad.length,'介面文字不再使用「首次 SPC 訊號」（事件紀錄原文除外）'+(bad.length?'：'+bad.join():''));}
+ await load('index.html',1366);d=await load('presentation/#/c3',1366);await waitFor(()=>d.getElementById('c3-why'),15000);
+ {const t=nz(d.getElementById('c3-facts').textContent),r=EV2.rep;const w=o=>Object.entries(r.loops).sort((a,b)=>b[1][o]-a[1][o])[0];
+  const need=[f3(r.y_mean)+'μm','X'+f3(r.x_mean),'平均'+f3(r.align_mean),'平均'+f3(r.post_mean),w('align')[0]+f3(w('align')[1].align),w('post')[0]+f3(w('post')[1].post),'+'+f3(r.dil),w('final')[0]+f3(w('final')[1].final),'不合格','報廢','固化漂移'];
+  const miss=need.filter(x=>!t.includes(x));log(!miss.length,'C3：X／Y、對準後、固化後、ΔIL_cure、首測、處置皆同 Excel'+(miss.length?'；缺 '+miss.join('、'):''));
+  log(/症狀不等於根因/.test(t)&&/不能判定設備異常是唯一根因/.test(t),'C3：明示「症狀不等於根因」與單件證據的限制');}
+ d=await load('unit/',1366);await waitFor(()=>d.querySelectorAll('#scen button,#scen a').length>5);
+ {const sb=[...d.querySelectorAll('#scen button,#scen a')].find(x=>/首個規則 1 訊號/.test(x.textContent));sb.click();await waitFor(()=>f.contentDocument.documentElement.dataset.unit==='U260708-021');
+  log(f.contentDocument.documentElement.dataset.unit==='U260708-021','產品履歷：「AL-03 首個規則 1 訊號」情境仍為 U260708-021（保留）');}
+ await load('index.html',1366);d=await load('presentation/#/e02',1366);await waitFor(()=>d.querySelector('#e02-dil svg'));
+ {const t=nz(d.getElementById('e02').querySelector('.sl').textContent),A=EV2.e02['ADH-A'],B=EV2.e02['ADH-B'];
+  const need=[f3(A.pre),f3(B.pre),f3(A.dil),f3(B.dil),A.pass+'/'+A.tested,B.pass+'/'+B.tested,'多增加'+f3(B.dil-A.dil)+'dB'];const miss=need.filter(x=>!t.includes(x));
+  log(!miss.length,'E02 投影片：固化前、ΔIL_cure、合格件數與比例同 Excel（'+need.join('、')+'）'+(miss.length?'；缺 '+miss.join('、'):''));
+  log(d.querySelectorAll('#e02-pre .pt').length===A.n+B.n&&d.querySelectorAll('#e02-dil .pt').length===A.n+B.n,'E02 投影片：兩張圖都是同一批 '+(A.n+B.n)+' 件產品');
+  log(/尚未驗證/.test(t)&&/非隨機/.test(t)&&/合成模擬資料，不是真實工廠實驗/.test(t),'E02 投影片：機制未驗證、設計限制、合成資料性質皆直接顯示');}
+ await load('index.html',1366);d=await load('presentation/#/b2',1366);await waitFor(()=>d.querySelector('#b2-chart svg'));
+ {const t=d.querySelector('#b2-chart svg').textContent,L=EV2.low_days;log(/E02 材料試驗/.test(t)&&t.includes('AL-03 '+L['2026-07-14']['AL-03'])&&t.includes('ADH-B '+L['2026-07-21']['ADH-B'])&&t.includes('ADH-B '+L['2026-07-22']['ADH-B']),'B2：E01 低點（7/14）與 E02 試驗低點（7/21、7/22）都有標註且件數同 Excel');}
+ // D1 六個深入入口與 E02 投影片：進入 → 頁首返回 → 原投影片
+ {const n=await (async()=>{await load('index.html',1366);const x=await load('presentation/#/d1',1366);return x.querySelectorAll('#d1-links a').length;})();const bad=[];
+  for(let k=0;k<n;k++){await load('index.html',1366);let x=await load('presentation/#/d1',1366);const a=x.querySelectorAll('#d1-links a')[k],h=a.getAttribute('href').split('?')[0];
+   x=await navTo(()=>a.click());const b=x.getElementById('page-back')||x.getElementById('back');if(!b||b.hidden||!/返回/.test(b.textContent)){bad.push(h+' 無返回');continue;}
+   x=await navTo(()=>b.click());await waitFor(()=>deck());if(f.contentWindow.location.hash!=='#/d1'||deck().getCurrentSlide().id!=='d1')bad.push(h+' → '+f.contentWindow.location.hash);}
+  log(n===6&&!bad.length,'D1：六個深入入口都能返回 #/d1'+(bad.length?'：'+bad.join('；'):''));}
+ // 多層返回：D1 → E01 → 產品履歷 → E01 → D1
+ {await load('index.html',1366);let x=await load('presentation/#/d1',1366);x=await navTo(()=>[...x.querySelectorAll('#d1-links a')].find(a=>/e01/.test(a.getAttribute('href').split('?')[0])).click());
+  x.querySelector('#spc .pt').dispatchEvent(new MouseEvent('click'));await wait(80);x=await navTo(()=>x.getElementById('to-unit').click());await waitFor(()=>f.contentWindow.__unitView);
+  x=await navTo(()=>x.getElementById('back').click());const mid=/\/e01\/$/.test(f.contentWindow.location.pathname)&&!!x.getElementById('page-back');x=await navTo(()=>x.getElementById('page-back').click());await waitFor(()=>deck());
+  log(mid&&f.contentWindow.location.hash==='#/d1','多層返回：D1 → E01 → 產品履歷 → E01 → D1 每一層都回到原位置');}
+ d=await load('e01/?from='+encodeURIComponent('https://example.com/')+'&fromLabel=x',1366);log(!d.getElementById('page-back'),'返回位置只接受站內相對路徑（外部網址不產生返回按鈕）');
+ d=await load('e01/',1366);log(!d.getElementById('page-back'),'直接進入工程頁時不顯示返回按鈕');
+ {const t=d.getElementById('timeline').textContent;log(!/生成器參數推導/.test(t)&&/〔數值不公開〕/.test(t)&&d.querySelectorAll('.redact-note').length===1,'E01 時間軸：遮蔽文字縮短，遮蔽原因保留一次');}
+ d=await load('physics/',1366);log(/相對對準耦合效率 η（完美對準 = 1）/.test(d.getElementById('coup-out').textContent)&&/不是絕對耦合效率/.test(d.getElementById('assume').textContent)&&/模擬資料逐步驗算/.test(d.getElementById('examples').textContent)&&!/實際資料/.test(d.body.textContent),'物理頁：η 標明為相對值並與基礎損耗區分；「模擬資料逐步驗算」');
+ // Power BI 退場：無連結、無宣稱；候選版沒有該頁
+ {const bad=[];for(const p of ['index.html','process/','quality/','unit/','e01/','e02/','physics/','data/','presentation/']){const x=await load(p,1366);await wait(100);if([...x.querySelectorAll('a')].some(a=>/powerbi/i.test(a.getAttribute('href')||''))||/跨平台驗收/.test(x.body.textContent))bad.push(p);}
+  let st='開發資料夾，略過';if(/__qa__/.test(location.pathname)){st=(await Promise.all(['powerbi/','assets/js/pages/powerbi.js','assets/content/powerbi_status.json'].map(u=>fetch('../../'+u).then(r=>r.status)))).join('、');if(st!=='404、404、404')bad.push('候選版仍可存取 '+st);}
+  log(!bad.length,'Power BI 退場：9 個公開頁面無連結與跨平台宣稱；三個檔案狀態 '+st+(bad.length?'：'+bad.join('；'):''));}
+ // 資料頁明細驗收
+ d=await load('data/',1366);d.getElementById('run-detail').click();await waitFor(()=>d.documentElement.dataset.detailAcceptance,20000);
+ const da=d.documentElement.dataset.detailAcceptance||'';log(da&&da.split('/')[0]===da.split('/')[1],'資料頁：「執行明細驗收」→ '+da);
+
+ // ================= W2-2-R3 追加：13 張連續簡報新增的 C4、E02 實驗設計、物理、驗算與限制 =================
+ // C4 圍堵與對帳 ＝ E01 頁 ④⑤（同一個 e01Containment），逐數比對
+ {await load('index.html',1366);let x=await load('presentation/#/c4',1366);await waitFor(()=>x.querySelectorAll('#c4-recon tbody tr').length===3);
+  // 簡報格為「件數<small>百分比</small>」：分開讀件數與百分比，避免 nz() 去空白後黏成 108/10999.1%
+  const ct=nz(x.getElementById('c4-contain').textContent),sr=[...x.querySelectorAll('#c4-recon tbody tr')].map(r=>[...r.cells].map(c=>{const k=c.cloneNode(true),s=k.querySelector('small');if(s)s.remove();return nz(k.textContent)+(s?'='+nz(s.textContent):'');}));
+  const e=await load('e01/',1366);const et=nz(e.getElementById('contain').textContent);const E=[...e.querySelectorAll('#contain tr')].map(r=>r.cells[1].textContent.trim());
+  const rel=et.match(/實際隔離(\d+)件.*?合格入庫(\d+)件、報廢(\d+)件/)||[];const er=[...e.querySelectorAll('#recon tbody tr')].map(r=>[...r.cells].map(c=>nz(c.textContent)));
+  const fr=s=>(s.match(/\d+\/\d+/)||[''])[0];
+  const need=['追溯範圍'+E[3]+'件','庫存隔離（已入庫）'+E[0],'在製品暫停'+E[1],'隔離前已報廢'+E[2],'實際隔離'+rel[1]+'件','合格入庫'+rel[2],'報廢'+rel[3]];const miss=need.filter(v=>!ct.includes(v));
+  log(E.length===4&&rel.length===4&&!miss.length&&ct.includes('U260708-021')&&et.includes('U260708-021'),'C4 圍堵範圍與 E01 頁 ④ 相同：'+need.join('、')+(miss.length?'；缺 '+miss.join('、'):''));
+  // 件數（分子/分母）與 FPY 百分比都必須和 E01 頁 ⑤ 一致（E01 格式為「件數 = 百分比」，nz 後為「108/109=99.1%」）；分母差＝結案口徑分母−投入日口徑分母
+  log(sr.length===3&&er.length===3&&sr.every((r,i)=>r[0]===er[i][0]&&r[1]===er[i][1]&&r[2]===er[i][2]&&+r[3]===+fr(r[2]).split('/')[1]-+fr(r[1]).split('/')[1]),'C4 口徑對帳與 E01 頁 ⑤ 相同（件數與 FPY）：'+sr.map(r=>r[0]+' '+r[1]+' → '+r[2]+'（分母差 '+r[3]+'）').join('、'));}
+ // E02 實驗設計：計畫時間＝試驗計畫事件；分配件數可加總回投入件數；有設備紀錄的件數＝Excel 獨立計算的 n
+ {await load('index.html',1366);let x=await load('presentation/#/e02plan',1366);await waitFor(()=>x.querySelectorAll('#e02p-alloc table').length===3);
+  const ev=(await (await fetch('../../assets/data/events.json')).json()).events.find(e=>e.Event_ID==='EV-E02-01');const t=x.getElementById('e02plan').textContent;
+  const sums=[...x.querySelectorAll('#e02p-alloc table')].map(tb=>[1,2].map(c=>[...tb.querySelectorAll('tbody tr')].reduce((s,r)=>s+ +r.cells[c].textContent,0)));
+  const nt=nz(x.getElementById('e02p-alloc').textContent);const inp=(nt.match(/投入ADH-A(\d+)件、ADH-B(\d+)件/)||[]).slice(1).map(Number);const ne=(nt.match(/未進入S04的(\d+)＋(\d+)件/)||[]).slice(1).map(Number);
+  log(t.includes(ev.known_at.replace('T',' ').slice(0,16))&&/固定交錯/.test(t)&&/不是隨機分配/.test(t)&&/配對差/.test(t)&&/不是四個獨立樣本/.test(t)&&/一個批次/.test(t),'E02 實驗設計：計畫紀錄 '+ev.known_at.slice(0,16)+'、固定交錯（非隨機）、配對指標、以產品為樣本、限制皆顯示');
+  log(inp.length===2&&ne.length===2&&sums[0][0]===inp[0]&&sums[0][1]===inp[1]&&sums[1][0]+ne[0]===inp[0]&&sums[2][1]+ne[1]===inp[1]&&sums[1][0]===EV2.e02['ADH-A'].n&&sums[1][1]===EV2.e02['ADH-B'].n,'E02 實驗設計：分配件數（投入日 '+sums[0].join('/')+'、對準設備 '+sums[1].join('/')+'、烘烤爐 '+sums[2].join('/')+'）可加總回投入 '+inp.join('/')+'，且＝Excel 計算的 n');}
+ // 物理：簡報數值＝物理頁計算器 B 以同一偏移輸入的結果
+ {await load('index.html',1366);let x=await load('presentation/#/phys',1366);await waitFor(()=>x.querySelector('#phys-chart svg'));const pt=nz(x.getElementById('phys-facts').textContent);
+  const p=await load('physics/',1366);const rd=(dy)=>{const i=p.getElementById('dy');i.value=dy;i.dispatchEvent(new Event('input'));const o=nz(p.getElementById('coup-out').textContent);return [(o.match(/比完美對準多([\d.]+)dB/)||[])[1],(o.match(/容差半徑±([\d.]+)μm/)||[])[1]];};
+  const a=rd('-0.5'),b=rd('-1');const inc=(b[0]-a[0]).toFixed(3);
+  log(!!a[0]&&pt.includes('+'+a[0]+'dB')&&pt.includes('+'+inc+'dB')&&pt.includes('±'+a[1]+'μm')&&x.querySelectorAll('#phys-chart .pt').length===4,'物理投影片＝物理頁計算器：0→0.5 μm +'+a[0]+' dB、0.5→1.0 μm +'+inc+' dB、1 dB 容差 ±'+a[1]+' μm');
+  log(/教學/.test(x.getElementById('phys').textContent)&&/只含橫向偏移/.test(pt)&&/不能只用這個公式解釋/.test(pt),'物理投影片：標明教學公式、模型限制，且不把單件損耗全歸因於公式');}
+ // 驗算與限制：簡報即時重算結果＝全部通過；限制文字＝物理頁研究限制（同一份 meta）
+ {await load('index.html',1366);let x=await load('presentation/#/valid',1366);await waitFor(()=>x.getElementById('valid-kpis').dataset.acceptance);
+  const man=await (await fetch('../../assets/data/manifest.json')).json();const acc=x.getElementById('valid-kpis').dataset.acceptance;const lt=[...x.querySelectorAll('#valid-limits b')].map(b=>b.textContent.trim());
+  const p=await load('physics/',1366);const pl=[...p.querySelectorAll('#limit-cards h3')].map(h=>h.childNodes[0].textContent.replace(/^\d+\.\s*/,'').trim());
+  log(acc===man.checks.acceptance.total+'/'+man.checks.acceptance.total,'驗算投影片：開啟簡報時即時重算 '+acc+'（＝匯出時驗收項目數）');
+  log(lt.length===pl.length&&lt.length>=8&&lt.join()===pl.join(),'驗算投影片：'+lt.length+' 項研究限制與物理頁相同（'+lt.join('、')+'）');}
+ // 新增投影片 → 工程分析頁 → 頁首返回 → 原投影片
+ {const bad=[];for(const [sid,sel,path] of [['c4','#c4-link','/e01/'],['phys','#phys-link','/physics/'],['valid','#valid-link','/data/']]){await load('index.html',1366);let x=await load('presentation/#/'+sid,1366);await waitFor(()=>x.querySelector(sel));
+   x=await navTo(()=>x.querySelector(sel).click());const at=f.contentWindow.location.pathname;const b=x.getElementById('page-back');if(!at.endsWith(path)||!b){bad.push(sid+' → '+at+(b?'':' 無返回'));continue;}
+   x=await navTo(()=>b.click());await waitFor(()=>deck());if(f.contentWindow.location.hash!=='#/'+sid||deck().getCurrentSlide().id!==sid)bad.push(sid+' 返回 '+f.contentWindow.location.hash);}
+  log(!bad.length,'新增投影片 C4／物理／驗算 → 工程分析頁（E01／物理／資料）→ 返回原投影片'+(bad.length?'：'+bad.join('；'):''));}
+ }catch(err){log(false,'例外：'+err.message+' @ '+(err.stack||'').split(String.fromCharCode(10))[1]);}
+ document.title='DONE '+R.filter(x=>x.startsWith('PASS')).length+'/'+R.length;
+})();
+</script></body></html>

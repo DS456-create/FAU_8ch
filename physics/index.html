@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光學物理與研究限制｜FAU 工程作品集</title>
+<meta name="description" content="dBm 與 mW 換算、插入損耗、高斯光斑相對對準耦合效率計算器、模擬資料逐步驗算、SPC 界限計算與研究限制。">
+<link rel="stylesheet" href="../assets/css/site.css?v=b8fd4f3565">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b6e8a'/%3E%3Cpath d='M4 3h8v2H6v2h5v2H6v4H4z' fill='%23fff'/%3E%3C/svg%3E">
+<script src="../assets/js/file-guard.js?v=b8fd4f3565"></script>
+<script type="module" src="../assets/js/pages/physics.js?v=b8fd4f3565"></script>
+</head>
+<body data-page="physics">
+<main id="main" class="wrap">
+  <section class="block">
+    <h1>光學物理與工程研究限制</h1>
+    <p class="conclusion">插入損耗（IL, Insertion Loss）＝參考功率 − 輸出功率（dB）。本專案量到的是<strong>迴路損耗</strong>：光從輸入光纖進入 PIC 波導、再從輸出光纖出來，包含<strong>兩個</strong>耦合接口與一段波導。</p>
+  </section>
+
+  <section class="block card" id="calc-power">
+    <h2>計算器 A｜功率與插入損耗</h2>
+    <div class="formula-box">P(mW) = 10<sup>P(dBm)/10</sup>　　IL(dB) = P<sub>ref</sub>(dBm) − P<sub>out</sub>(dBm) = 10·log<sub>10</sub>(P<sub>ref</sub>(mW) / P<sub>out</sub>(mW))</div>
+    <div class="grid g2" style="margin-top:12px">
+      <label>參考功率 P<sub>ref</sub>（dBm）<br><input type="number" id="pref" step="0.001" class="ctrl-in" style="font:inherit;padding:6px;width:100%"></label>
+      <label>輸出功率 P<sub>out</sub>（dBm）<br><input type="number" id="pout" step="0.001" style="font:inherit;padding:6px;width:100%"></label>
+    </div>
+    <div class="result-grid" id="power-out" aria-live="polite"></div>
+    <p class="muted" style="font-size:.88rem;margin-top:8px">dB 是<strong>比值</strong>；dBm 是以 1 mW 為基準的<strong>絕對功率</strong>；mW 是<strong>線性功率</strong>。三者不能混用。預設值取自 Excel 17 驗算示例第 1 筆。</p>
+  </section>
+
+  <section class="block card" id="calc-coupling">
+    <h2>計算器 B｜對準偏差與耦合損耗（教學公式）</h2>
+    <div class="formula-box">η = exp[ −(Δx² + Δy²) / w<sub>eff</sub>² ]　　IL<sub>facet</sub> = IL<sub>base</sub> − 10·log<sub>10</sub>(η)　　IL<sub>loop</sub> = IL<sub>facet,in</sub> + IL<sub>WG</sub> + IL<sub>facet,out</sub></div>
+    <p class="muted" style="font-size:.88rem;margin-top:8px">η 是<strong>相對對準耦合效率</strong>（完美對準 = 1），只描述橫向偏移造成的下降；即使完美對準，每個接口仍有基礎損耗 IL<sub>base</sub>。</p>
+    <div class="split" style="margin-top:12px">
+      <div>
+        <div class="ctrl">
+          <label for="dx">Δx（μm）</label><input type="range" id="dx" min="-2" max="2" step="0.01" value="0"><output id="dx-o"></output>
+          <label for="dy">Δy（μm）</label><input type="range" id="dy" min="-2" max="2" step="0.01" value="0"><output id="dy-o"></output>
+          <label for="w">w<sub>eff</sub>（μm）</label><input type="range" id="w" min="1.5" max="4" step="0.05"><output id="w-o"></output>
+          <label for="b">IL<sub>base</sub>（dB）</label><input type="range" id="b" min="0.5" max="2" step="0.05"><output id="b-o"></output>
+          <label for="loop">迴路</label><select id="loop" style="grid-column:span 2;font:inherit;padding:6px"></select>
+        </div>
+        <div class="result-grid" id="coup-out" aria-live="polite"></div>
+        <button type="button" class="btn ghost" id="reset-c" style="margin-top:10px">↺ 回到名義值</button>
+      </div>
+      <div>
+        <div class="chart" id="curve"></div>
+        <p class="muted" style="font-size:.85rem">單一接口損耗 vs 徑向偏移；虛線＝比完美對準多 1 dB 的位置（1 dB 對準容差）。</p>
+      </div>
+    </div>
+    <div class="assume" style="margin-top:12px" id="assume"></div>
+  </section>
+
+  <section class="block card" id="examples">
+    <h2>模擬資料逐步驗算（Excel 17 驗算示例）</h2>
+    <label>選擇示例 <select id="ex" style="font:inherit;padding:6px"></select></label>
+    <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>步驟</th><th>公式</th><th>代入</th><th class="n">Excel 結果</th><th class="n">網站重算</th><th>一致</th></tr></thead><tbody id="steps"></tbody></table></div>
+    <p class="muted" style="font-size:.88rem;margin-top:8px">「量測 − 模型」的差值來自端面個體差異、材料批次差異與量測誤差；這些生成參數不公開。模型 ≠ 量測，差距本身也是可以分析的資訊。</p>
+  </section>
+
+  <section class="block card" id="spc-calc">
+    <h2>SPC 管制界限怎麼算（I-MR 管制圖）</h2>
+    <div class="formula-box">CL = 基準期平均　MR̄ = 平均 |x<sub>i</sub> − x<sub>i−1</sub>|　σ̂ = MR̄ / d<sub>2</sub>（d<sub>2</sub> = 1.128）　UCL／LCL = CL ± 3σ̂　MR 上限 = D<sub>4</sub>·MR̄（D<sub>4</sub> = 3.267）</div>
+    <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>管制圖</th><th class="n">基準樣本</th><th class="n">CL</th><th class="n">MR̄</th><th class="n">σ̂ = MR̄/1.128</th><th class="n">UCL = CL+3σ̂</th><th class="n">LCL = CL−3σ̂</th><th>與檔案一致</th></tr></thead><tbody id="spc-rows"></tbody></table></div>
+    <p class="muted" style="font-size:.88rem;margin-top:8px">方法依 NIST/SEMATECH e-Handbook（SRC-06、07）。界限只用工作日 1–5 建立，是<strong>初步／教學用</strong>；管制界限不是產品規格（規格上限 <span id="spec-limit">—</span> dB，教學規格）。</p>
+  </section>
+
+  <section class="block" id="limits">
+    <h2>研究限制</h2>
+    <div class="grid g2" id="limit-cards"></div>
+  </section>
+
+  <section class="block card" id="sources">
+    <h2>公開來源與查證狀態</h2>
+    <div class="table-wrap"><table><thead><tr><th>編號</th><th>發布單位</th><th>名稱</th><th>查證狀態</th><th>本專案用途</th></tr></thead><tbody id="src"></tbody></table></div>
+  </section>
+
+  <section class="block card" id="validation">
+    <h2>資料驗證摘要</h2>
+    <div id="val"></div>
+  </section>
+</main>
+<noscript><p class="wrap notice">本頁需要啟用 JavaScript。</p></noscript>
+</body>
+</html>

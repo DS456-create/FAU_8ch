@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生產品質儀表板｜FAU 工程作品集</title>
+<meta name="description" content="FPY、最終入庫良率、不良 Pareto、設備稼動率與產品週期時間；可切換產品投入日與測試日口徑。">
+<link rel="stylesheet" href="../assets/css/site.css?v=b8fd4f3565">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b6e8a'/%3E%3Cpath d='M4 3h8v2H6v2h5v2H6v4H4z' fill='%23fff'/%3E%3C/svg%3E">
+<script src="../assets/js/file-guard.js?v=b8fd4f3565"></script>
+<script type="module" src="../assets/js/pages/quality.js?v=b8fd4f3565"></script>
+</head>
+<body data-page="quality">
+<main id="main" class="wrap">
+  <section class="block">
+    <h1>生產品質儀表板</h1>
+    <p class="conclusion">良率一律「分子總和 ÷ 分母總和」；FPY 與最終入庫良率分母不同；件數只用唯一產品。切換日期口徑時，同一段日期的 FPY 會改變——兩者都正確，但必須標明。</p>
+  </section>
+
+  <form class="filters" id="filters" aria-label="全域篩選" onsubmit="return false">
+    <label>日期口徑
+      <span class="seg" id="basis">
+        <button type="button" data-v="INPUT_DATE" aria-pressed="true">產品投入日</button>
+        <button type="button" data-v="FIRST_TEST_DATE" aria-pressed="false">S07 首次測試日</button>
+      </span></label>
+    <label>起日 <input type="date" id="from"></label>
+    <label>迄日 <input type="date" id="to"></label>
+    <label>模擬期間 <select id="phase"></select></label>
+    <label>對準設備 <select id="aligner"></select></label>
+    <label>黏著劑 <select id="adhesive"><option value="ALL">全部</option><option value="ADH-A">ADH-A（原材料）</option><option value="ADH-B">ADH-B（試驗材料）</option></select></label>
+    <button type="button" class="btn ghost" id="reset">↺ 重設</button>
+    <span class="count" id="count" aria-live="polite"></span>
+  </form>
+
+  <section class="block" aria-labelledby="h-k">
+    <h2 id="h-k" class="visually-hidden" style="position:absolute;left:-999px">KPI</h2>
+    <div class="grid g4" id="kpis"><p class="loading">載入中…</p></div>
+    <p class="muted" style="font-size:.85rem;margin-top:8px">每張卡片可展開公式、分子與分母；不篩選時的數值可在 <a href="../data/">資料與驗算</a> 頁即時重算比對。</p>
+  </section>
+
+  <section class="block grid g2">
+    <div class="card">
+      <h3>每日首次測試良率（依目前日期口徑重算）</h3>
+      <div class="legend"><span class="s-accent">FPY（右軸）</span><span class="muted l-dot" style="color:var(--c-grid)">進入 S07 件數（左軸）</span></div>
+      <div class="chart" id="trend"></div>
+      <p class="muted" style="font-size:.85rem">分母為 0 的日子（例如收尾日依投入日口徑）不畫點，顯示為「不適用」，不是 0%。</p>
+    </div>
+    <div class="card">
+      <h3>不良類別 Pareto（症狀分類，非根因）</h3>
+      <div id="pareto"></div>
+      <p class="muted" style="font-size:.85rem">「固化漂移」是症狀層級的分類；E01 期間它有一部分源自 AL-03 對準偏移，需交叉設備與日期才看得出（見 <a href="../e01/">E01</a>）。</p>
+      <h3 style="margin-top:12px">追溯到產品：目前條件下的不良品</h3>
+      <div id="defect-units" class="scen"></div>
+    </div>
+  </section>
+
+  <section class="block grid g2">
+    <div class="card">
+      <h3>產品週期時間 Cycle Time 分布</h3>
+      <div class="seg" id="ct-scope" style="margin-bottom:8px">
+        <button type="button" data-v="all" aria-pressed="true">全部選取產品</button>
+        <button type="button" data-v="stored" aria-pressed="false">只算已入庫</button>
+      </div>
+      <div class="chart" id="cycle"></div>
+      <p class="muted" style="font-size:.85rem">日曆時間（含夜間與週末），右偏分布：請同時看中位數與 P90。</p>
+    </div>
+    <div class="card">
+      <h3>設備占用、閒置與停機（依設備日）</h3>
+      <div class="legend"><span class="s-accent">占用</span><span style="color:var(--c-grid)">閒置</span><span class="s-bad">停機</span></div>
+      <div id="util"></div>
+      <p class="muted" style="font-size:.85rem">設備層級資料<strong>只受日期範圍</strong>影響（依設備工作日），不受對準設備、黏著劑等產品篩選影響。烘烤爐占用以「批次」計算。</p>
+    </div>
+  </section>
+
+  <section class="block card">
+    <h3>常見計算錯誤對照（目前篩選條件）</h3>
+    <div class="table-wrap"><table><thead><tr><th>指標</th><th>正確口徑</th><th>錯誤做法</th><th>說明</th></tr></thead><tbody id="traps"></tbody></table></div>
+  </section>
+</main>
+<noscript><p class="wrap notice">本頁需要啟用 JavaScript。</p></noscript>
+</body>
+</html>

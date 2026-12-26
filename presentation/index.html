@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-Hant" data-root=".." data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>面試展示模式｜FAU 工程作品集</title>
+<meta name="description" content="矽光子 PIC × 8 芯 FAU 封裝試量產線工程分析：面試展示模式（Reveal.js），與工程分析模式共用同一份資料與計算核心。">
+<link rel="stylesheet" href="../assets/vendor/reveal/reveal.css?v=b8fd4f3565">
+<link rel="stylesheet" href="../assets/css/site.css?v=b8fd4f3565">
+<link rel="stylesheet" href="../assets/css/present.css?v=b8fd4f3565">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b6e8a'/%3E%3Cpath d='M4 3h8v2H6v2h5v2H6v4H4z' fill='%23fff'/%3E%3C/svg%3E">
+<script src="../assets/js/file-guard.js?v=b8fd4f3565"></script>
+<script type="module" src="../assets/js/pages/present.js?v=b8fd4f3565"></script>
+</head>
+<body class="present" data-page="present">
+<nav class="p-toolbar" aria-label="簡報工具列">
+  <a class="p-btn" href="../" title="切換到工程分析模式（完整互動網站）">◧ 工程分析模式</a>
+  <button type="button" class="p-btn" id="btn-overview" title="章節總覽（Esc 或 O）">▦ 總覽</button>
+  <button type="button" class="p-btn" id="btn-full" title="全螢幕（F）">⛶ 全螢幕</button>
+  <button type="button" class="p-btn" id="btn-notes" title="講者備註視窗（S）">✎ 備註</button>
+</nav>
+<main id="main">
+<div class="reveal">
+<div class="slides">
+
+  <!-- 13 張連續投影片（同一層、依序播放；← → 或空白鍵逐張前進）。章節以 kicker 標示：
+       A 專案概覽 1–2｜B 生產品質 3–4｜C E01 設備異常 5–8｜E02 材料固化比較 9–10｜D 深入分析 11–13 -->
+
+  <!-- ================= A 專案概覽 ================= -->
+    <section id="a1" data-chapter="A 專案概覽">
+      <div class="sl">
+        <div class="p-main">
+          <p class="kicker">FAU 封裝試量產線｜工程數據分析作品集</p>
+          <h1>矽光子 PIC × 8 芯 FAU<br>光學封裝試量產線分析</h1>
+          <p class="lead">從產品、製程站、光學迴路到單筆量測：用資料說明<strong>良率口徑、SPC、設備異常追溯</strong>與<strong>材料比較</strong>。</p>
+          <div class="p-stats" id="a1-stats"><p class="loading">載入資料中…</p></div>
+        </div>
+        <p class="p-synth">合成製程模擬資料：依公開技術資料與明示假設建立，不代表任何真實公司或產線（詳見右上「ⓘ 資料說明」）。</p>
+        <p class="p-hint">← → 或空白鍵：逐張換頁　Esc 總覽　F 全螢幕　S 講者備註</p>
+      </div>
+      <aside class="notes">開場 30 秒：這是我用合成資料建立的 FAU 封裝試量產線分析。重點不是工具，而是工程判斷——良率分母、SPC 訊號與根因要分開、產品追溯。所有數字都即時由 Excel V2 匯出的 JSON 計算。</aside>
+    </section>
+    <section id="a2">
+      <div class="sl">
+        <p class="kicker">A｜專案概覽</p>
+        <h2>八站製程與產品流向（唯一產品數）</h2>
+        <div class="p-route" id="a2-route"></div>
+        <div class="p-route-foot">
+          <p id="a2-disp"></p>
+          <p>方框內「件」＝唯一產品數；「筆紀錄」＝過站紀錄數（重新對準、確認重測、S05 點膠＋熱固化兩道操作都會增加紀錄數），兩者不能混用。</p>
+        </div>
+      </div>
+      <aside class="notes">主流程 S01→S08，但不是每件都走完：前段判退直接進 S08；S04 點膠前可以重新對準（膠還沒固化）；S07 已經固化，只能清潔接頭後確認重測一次。S04 主動對準是光學封裝的關鍵站；S05 點膠固化是固化漂移的來源；S06／S07 量測四條光學迴路。</aside>
+    </section>
+
+  <!-- ================= B 生產品質 ================= -->
+    <section id="b1" data-chapter="B 生產品質">
+      <div class="sl">
+        <p class="kicker">B｜生產品質</p>
+        <h2>核心 KPI：分子、分母一起看</h2>
+        <div class="p-kpis" id="b1-kpis"></div>
+        <p class="p-callout" id="b1-callout"></p>
+        <div class="p-denom" id="b1-denom" aria-label="三個分母的組成（唯一產品數）"></div>
+      </div>
+      <aside class="notes">FPY 的分母是進入 S07 首測的產品；最終入庫良率的分母是全部投入產品。重新對準與確認重測要用唯一產品數，不能用量測列數（112、108 列是 28、27 件 × 4 迴路）。</aside>
+    </section>
+    <section id="b2">
+      <div class="sl">
+        <p class="kicker">B｜生產品質</p>
+        <h2>每日首次測試良率 FPY（依產品投入日）</h2>
+        <div class="p-ctrl"><span>對準設備：</span><div class="seg" id="b2-eq">
+          <button type="button" data-v="ALL" aria-pressed="true">全部</button><button type="button" data-v="AL-01" aria-pressed="false">AL-01</button>
+          <button type="button" data-v="AL-02" aria-pressed="false">AL-02</button><button type="button" data-v="AL-03" aria-pressed="false">AL-03</button></div>
+          <span class="p-legend"><span class="sw line"></span>FPY ＝ 首次合格 ÷ 進入 S07（分子和 ÷ 分母和）<span class="sw dia bad"></span>低於 95%</span></div>
+        <div class="chart p-chart" data-chart="b2" id="b2-chart"></div>
+        <div class="p-readout" id="b2-readout" aria-live="polite">點選某一天的點，查看分子與分母。</div>
+      </div>
+      <aside class="notes">低點有兩種不同來源，不要混為一談：7/14 主要來自 AL-03（E01 設備異常）；7/21、7/22 來自 E02 試驗材料 ADH-B，同日的 ADH-A 沒有下降。切換 AL-03 可以看到工作日 6–10 FPY 下降。每日 FPY 是分子和 ÷ 分母和，不是平均每日百分比。</aside>
+    </section>
+
+  <!-- ================= C E01 設備異常 ================= -->
+    <section id="c1" data-chapter="C E01 設備異常">
+      <div class="sl">
+        <p class="kicker">C｜E01 設備異常</p>
+        <h2>AL-03 主動對準異常：從訊號到改善驗證</h2>
+        <div class="p-kpis k3" id="c1-kpis"></div>
+        <ol class="p-steps" id="c1-steps"></ol>
+      </div>
+      <aside class="notes">四個事件一次看完：訊號 → 停機隔離 → 根因與改善 → 監控結案。SPC 訊號 ≠ 根因；症狀分類（固化漂移）也 ≠ 根因。追溯範圍起點取「監控期首個規則 1 訊號日」這個現場可觀察的時間；不說「首次」，因為基準期也有 1 點略高於事後算出的 UCL。【若被問：7/8 就有訊號，為什麼 7/14 才停機？】先承認這是處置落差：7/10 已累積 7 點超界，當時的紀錄是「持續生產、每件數據即時檢視、安排設備工程師檢查」，沒有記載為什麼不停機，所以我不替它補理由，列為待檢討事項。我會建議的改善是事先訂好反應計畫：例如規則 1 出現就先確認量測、短時間內重複出現就停機並隔離，門檻要由製程與品質單位共同核定。這是檢討建議，不是當時已有的規定。結案的判斷依據不只是平均回到基準，還看離散度、同期超界點與只 ADH-A 的 FPY；監控期只有 7 個工作日。</aside>
+    </section>
+    <section id="c2">
+      <div class="sl">
+        <p class="kicker">C｜E01 設備異常</p>
+        <h2>AL-03 對準後損耗：管制圖與 Y 偏移證據</h2>
+        <div class="p-legend"><span class="sw dot al03"></span>管制點（1 件產品）<span class="sw dia bad"></span>規則 1：超出界限<span class="sw tri"></span>規則 2：連續 8 點同側<span class="sw dash"></span>CL／UCL／LCL（初步／教學用）<span id="c2-count"></span></div>
+        <div class="chart p-chart" data-chart="c2" id="c2-chart"></div>
+        <div class="p-readout one" id="c2-readout" aria-live="polite">點選任一管制點，查看該產品並開啟完整產品履歷。</div>
+        <div class="p-evi" id="c2-evi"></div>
+      </div>
+      <aside class="notes">每點＝1 件產品 S04「最後一次對準」的四迴路平均。管制界限只用工作日 1–5 建立，是初步／教學用界限，不是規格。點任一個紅色菱形，可以直接追到那一件產品的四條迴路與過站紀錄。下半部是根因證據：同一台設備跨期、同一期間跨設備，都只有 AL-03 異常期的 Y 偏移比例升高，而且異常期 9 件首測不合格全部在這 28 件內。說法要分四層：這是統計關聯；Y 軸回程誤差是調查提出的根因假設；回程誤差檢查與標準樣品數據是這份模擬資料的情境設定，不是我實測的；改善後比例回到 1/139 支持這個判斷，但只有 7 個工作日。若對照 E01 頁事件紀錄的 45/106 與 3/100，那是以「對準次數」計，這裡以「產品」計，兩者不能混用。</aside>
+    </section>
+    <section id="c3">
+      <div class="sl">
+        <p class="kicker">C｜E01 設備異常</p>
+        <h2 id="c3-title">代表性產品追溯</h2>
+        <div class="p-two">
+          <div><div class="chart p-chart" data-chart="c3" id="c3-chart"></div><div class="p-readout sm" id="c3-readout">點選圖上的點查看單筆量測（P<sub>ref</sub>、P<sub>out</sub>、IL）。</div></div>
+          <div class="p-facts" id="c3-facts"><p class="loading">切換到此頁時載入明細資料…</p></div>
+        </div>
+      </div>
+      <aside class="notes">選這一件，是因為單件證據與群體證據一致：四條迴路一起偏高，對準時 Y 平均已偏 −0.625 μm，但都還在 3.6 dB 內控以內；固化後再增加 0.587 dB，四條迴路全部超過 3.8 dB。規則把它分類成「固化漂移」，只看這個分類會去查膠材，這就是症狀不等於根因。反過來也不能只憑這一件的 Y 偏移，就說設備異常是唯一根因：固化增加量本身也比同材料平均大。監控期第一個訊號 U260708-021 可在產品履歷頁的情境清單查看，它的 Y 偏移不明顯，而且最後合格入庫。</aside>
+    </section>
+    <section id="c4">
+      <div class="sl">
+        <p class="kicker">C｜E01 設備異常</p>
+        <h2>圍堵範圍怎麼劃、改善後 FPY 怎麼對帳</h2>
+        <div class="p-half">
+          <div class="p-card" id="c4-contain"><p class="loading">載入資料中…</p></div>
+          <div class="p-card" id="c4-recon"></div>
+        </div>
+      </div>
+      <aside class="notes">左邊是圍堵：停機當下往回劃範圍，起點取「監控期首個規則 1 訊號當天 08:00」，這是停機時現場看得到的時間，不是事後才知道的異常起點。範圍內全部是 AL-03 對準的產品，依產品當時所在位置處置：已入庫的庫存隔離、在製品暫停、隔離前已報廢的不需要隔離。實際隔離的產品依最終測試資料複判，大部分合格放行、少數報廢。基準期有 1 點略高於事後算出的 UCL，它是建立界限的資料，不算監控訊號。右邊是口徑對帳：結案紀錄只能用結案當下已經有首測結果的產品，儀表板依產品投入日，所以每台設備的分母差 1 件。兩個數字都正確，但不能放在同一張圖比較；報告時要標明口徑。</aside>
+    </section>
+
+  <!-- ================= E02 材料固化比較 ================= -->
+  <section id="e02plan" data-chapter="E02 材料固化比較">
+    <div class="sl">
+      <p class="kicker">E02｜材料固化比較</p>
+      <h2>先看實驗設計：比較方法在試驗開始時就訂好</h2>
+      <div class="p-half">
+        <div class="p-card" id="e02p-design"><p class="loading">載入資料中…</p></div>
+        <div class="p-card" id="e02p-alloc"></div>
+      </div>
+    </div>
+    <aside class="notes">先講設計、再講結果，避免看到結果才找理由。試驗計畫在第一天開工時就記錄：同期對照、依序號固定交錯分配（偶數 ADH-B、奇數 ADH-A）、主要指標是同件同迴路配對的 ΔIL_cure、以產品為樣本。右邊是實際分配：每天兩種材料各 30 件；對準設備與烘烤爐沒有刻意平衡，是依排程自然分派，結果每一層兩種材料都有足夠件數，所以下一頁可以逐層檢查方向。限制要主動講：固定交錯不是隨機；每種材料只有一個批次；只有三天。</aside>
+  </section>
+
+  <section id="e02">
+    <div class="sl">
+      <p class="kicker">E02｜材料固化比較</p>
+      <h2 id="e02-title">E02 材料比較</h2>
+      <div class="p-kpis k3 c3" id="e02-kpis"></div>
+      <div class="p-two">
+        <div><div class="p-pair" data-chart="e02" id="e02-chart"><div class="chart" id="e02-pre"></div><div class="chart" id="e02-dil"></div></div>
+          <p class="p-cap">每點＝1 件產品（四迴路平均），橫線＝平均；兩圖縱軸跨距相同。</p></div>
+        <div class="p-facts" id="e02-facts"></div>
+      </div>
+    </div>
+    <aside class="notes">E02 是計畫性材料試驗，不是異常。7/21–7/23 同期對照，偶數序號用 ADH-B、奇數用 ADH-A。先看左圖：點膠前兩組平均 2.805 與 2.800 dB，幾乎一樣，代表起點相同；再看右圖：固化增加量 0.031 對 0.369 dB。兩張圖都是同一批、每組 89 件（各投入 90 件，1 件未進入 S04）。所以差異出現在點膠到固化之間，而且三台對準設備、兩台烘烤爐都同方向，不像是設備造成。良率 88/89 對 79/89。限制要主動講：固定交錯不是隨機、每種材料只有一個批次、只有三天；收縮較大只是假設；這是合成資料，不能當成真實材料特性的證據。</aside>
+  </section>
+
+  <!-- ================= D 深入分析 ================= -->
+  <section id="phys" data-chapter="D 深入分析">
+    <div class="sl">
+      <p class="kicker">D｜深入分析</p>
+      <h2>對準偏差怎麼變成損耗：額外損耗與偏移量的平方成正比</h2>
+      <div class="formula-box p-formula">η = exp[−(Δx² + Δy²) / w<sub>eff</sub>²]　→　IL<sub>facet</sub> = IL<sub>base</sub> − 10·log<sub>10</sub>(η) = IL<sub>base</sub> + 4.343 · r² / w<sub>eff</sub>²　（r＝徑向偏移）</div>
+      <div class="p-two">
+        <div><div class="chart p-chart" data-chart="phys" id="phys-chart"></div><div class="p-readout sm" id="phys-readout">點選曲線上的點，查看該偏移量的單一接口損耗。</div></div>
+        <div class="p-facts" id="phys-facts"></div>
+      </div>
+    </div>
+    <aside class="notes">這是教學公式，不是元件規格：兩個大小相同的高斯光斑只有橫向錯位時的重疊近似。換成 dB 之後，額外損耗＝4.343 × r² ÷ w²，和偏移量的平方成正比。所以同樣多偏 0.5 μm：從 0 到 0.5 只多約 0.17 dB，從 0.5 到 1.0 會多約 0.52 dB，是三倍。這就是為什麼對準時已經帶 Y 偏移的產品，固化後再漂移一點就容易超限。C3 那一件的方向符合這個模型，但它的固化增加量也比同材料平均大，不能只用這個公式解釋。限制要講清楚：沒有角度偏差、軸向間隙與模場不匹配；w_eff 和 IL_base 是自行假設的教學值；E01 的偏移方向與固化漂移同向，是模擬器的教學設定。</aside>
+  </section>
+
+  <section id="valid">
+    <div class="sl">
+      <p class="kicker">D｜深入分析</p>
+      <h2>每個數字都能重算；結論只說到資料支持的地方</h2>
+      <div class="p-kpis c3" id="valid-kpis"><p class="loading">計算中…</p></div>
+      <div class="p-limits" id="valid-limits"></div>
+      <p class="p-foot" id="valid-foot"></p>
+    </div>
+    <aside class="notes">這張講可信度與限制。網站上的 KPI 不是寫死的：每次開啟簡報，就用公開 JSON 在瀏覽器重算全部驗收項目，再和匯出時的預期值逐項比對；匯出時 Python 也做同樣的驗收，並掃描禁止公開的項目。Excel 本身有資料品質檢查，其中少數幾項需要模擬器內部真值，網站只公開結果。通過代表資料內部一致、可以驗算，不代表符合真實工廠規格。下半部是研究限制，我會主動講：合成資料、SPC 初步界限、E02 非隨機、事件紀錄裡部分數值是模擬設定、範圍只到被動光學迴路，不是完整 CPO 系統。</aside>
+  </section>
+
+  <section id="d1">
+    <div class="sl">
+      <p class="kicker">D｜深入分析</p>
+      <h2>依問題直接進入工程分析模式</h2>
+      <div class="p-links" id="d1-links"></div>
+      <p class="p-foot">兩種模式共用同一份 Excel V2 衍生資料、同一套 KPI 與追溯計算；簡報只是不同的呈現方式。</p>
+    </div>
+    <aside class="notes">面試官想深入哪一題，就從這裡進入完整頁面；每個頁面的頁首都有「← 返回」，會回到這一張投影片。</aside>
+  </section>
+
+</div>
+</div>
+</main>
+<noscript><p class="notice">本頁需要啟用 JavaScript。</p></noscript>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>產品履歷｜FAU 工程作品集</title>
+<meta name="description" content="單件產品完整工程履歷：八站過站紀錄、四條光學迴路量測、固化前後損耗差、材料與固化批次、SPC 管制點與工程事件追溯。">
+<link rel="stylesheet" href="../assets/css/site.css?v=b8fd4f3565">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b6e8a'/%3E%3Cpath d='M4 3h8v2H6v2h5v2H6v4H4z' fill='%23fff'/%3E%3C/svg%3E">
+<script src="../assets/js/file-guard.js?v=b8fd4f3565"></script>
+<script type="module" src="../assets/js/pages/unit.js?v=b8fd4f3565"></script>
+</head>
+<body data-page="unit">
+<main id="main" class="wrap">
+  <section class="block unit-top">
+    <div class="unit-bar">
+      <a id="back" class="btn ghost" hidden>← 返回</a>
+      <h1>單件產品工程履歷</h1>
+    </div>
+    <form id="search" class="unit-search" role="search" autocomplete="off">
+      <label for="q">產品編號</label>
+      <input id="q" name="q" list="ids" placeholder="例：U260715-003 或 0715-003" spellcheck="false" aria-describedby="q-hint">
+      <datalist id="ids"></datalist>
+      <button class="btn" type="submit">查詢</button>
+      <span id="q-hint" class="mini-note">共 <span id="n-units">—</span> 件；可輸入部分編號</span>
+      <div id="suggest" class="suggest" aria-live="polite" hidden></div>
+    </form>
+    <div class="scen" id="scen" aria-label="代表性工程情境（產品由模擬資料依條件篩出）"><span class="lbl">代表性情境：</span></div>
+  </section>
+
+  <div id="load" class="notice" aria-live="polite">載入產品資料中…</div>
+
+  <div id="view" hidden>
+    <section class="block card unit-head" id="head" aria-label="產品摘要"></section>
+
+    <section class="block card" aria-labelledby="h-flow">
+      <h2 id="h-flow">① 八站製程履歷</h2>
+      <ol class="flow8" id="flow" aria-label="八站狀態"></ol>
+      <div class="legend"><span class="s-accent l-box">單件作業（UNIT_OP：本件占用設備）</span><span class="s-batch l-hatch">批次共用（BATCH_SHARED：烘烤爐一批多件）</span><span class="s-muted l-dash">站前等待</span><span class="s-warn l-dash">E01 隔離期間</span></div>
+      <div class="chart" id="gantt" style="min-height:240px"></div>
+      <div class="time-sum" id="time-sum"></div>
+      <p class="src">來源：08 Process_Route（fact_route）、07 Units、11 Quality</p>
+    </section>
+
+    <section class="block grid g-unit">
+      <div class="card" aria-labelledby="h-loop">
+        <h2 id="h-loop">② 四條光學迴路：各量測階段插入損耗 IL</h2>
+        <div class="legend" id="loop-legend"></div>
+        <div class="chart" id="loopchart"></div>
+        <div class="meas-readout" id="meas-readout" aria-live="polite">點選圖上的點，查看該筆量測的原始紀錄（參考功率、輸出功率、XY 偏差估計、判定）。</div>
+        <p class="src">來源：09 Optical_Meas（fact_optical）、23 Loop_Summary（fact_loop）</p>
+      </div>
+      <div class="card" aria-labelledby="h-dil">
+        <h2 id="h-dil">③ 固化前後損耗差 ΔIL_cure</h2>
+        <div class="chart" id="dilchart"></div>
+        <div id="cure"></div>
+      </div>
+    </section>
+
+    <section class="block card" aria-labelledby="h-lt">
+      <h2 id="h-lt">迴路對照表（dB）</h2>
+      <div class="table-wrap" id="looptable"></div>
+      <p class="mini-note" id="loop-note"></p>
+    </section>
+
+    <section class="block grid g2">
+      <div class="card" aria-labelledby="h-spc">
+        <h2 id="h-spc">④ SPC 管制點追溯</h2>
+        <div id="spc"></div>
+      </div>
+      <div class="card" aria-labelledby="h-ev">
+        <h2 id="h-ev">⑤ 工程事件、隔離與最終處置</h2>
+        <div id="events"></div>
+      </div>
+    </section>
+
+    <section class="block card" aria-labelledby="h-raw">
+      <h2 id="h-raw">⑥ 原始明細與計算公式</h2>
+      <details id="raw-route"><summary>過站紀錄（<span id="n-ops">—</span> 筆，1 列＝1 次過站操作）</summary><div class="table-wrap" style="margin-top:8px" id="route-table"></div></details>
+      <details id="raw-opt" style="margin-top:10px"><summary>光學量測（<span id="n-meas">—</span> 筆，1 列＝1 條迴路的 1 次量測）</summary><div class="table-wrap" style="margin-top:8px" id="opt-table"></div></details>
+      <details style="margin-top:10px"><summary>計算公式與口徑</summary><div class="formula-box" style="margin-top:8px" id="formulas"></div></details>
+    </section>
+  </div>
+</main>
+<noscript><p class="wrap notice">本頁需要啟用 JavaScript。</p></noscript>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資料與驗算｜FAU 工程作品集</title>
+<meta name="description" content="公開資料清單、檔案雜湊值、公開範圍說明，以及在瀏覽器中重算共同驗收案例的驗收工具。">
+<link rel="stylesheet" href="../assets/css/site.css?v=b8fd4f3565">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b6e8a'/%3E%3Cpath d='M4 3h8v2H6v2h5v2H6v4H4z' fill='%23fff'/%3E%3C/svg%3E">
+<script src="../assets/js/file-guard.js?v=b8fd4f3565"></script>
+<script type="module" src="../assets/js/pages/data.js?v=b8fd4f3565"></script>
+</head>
+<body data-page="data">
+<main id="main" class="wrap">
+  <section class="block">
+    <h1>資料與驗算</h1>
+    <p class="conclusion">本網站的資料由匯出工具從 Excel V2（唯讀）依<strong>欄位白名單</strong>產生；每個數字都能在這裡用瀏覽器重新計算，並與共同驗收文件比對。</p>
+  </section>
+
+  <section class="block card" id="acceptance">
+    <h2>網站端驗收（瀏覽器即時計算）</h2>
+    <p>以公開 JSON 重算共同驗收案例（KPI_ACCEPTANCE_TESTS），容許誤差：件數 0、比率 ±0.01 個百分點、損耗 ±0.0005 dB、時間 ±0.1。</p>
+    <p><button type="button" class="btn" id="run">▶ 執行驗收</button> <span id="summary" aria-live="polite" class="mono"></span></p>
+    <div class="table-wrap"><table><thead><tr><th>案例</th><th>項目</th><th class="n">網站計算</th><th class="n">驗收預期值</th><th>結果</th></tr></thead><tbody id="results"><tr><td colspan="5" class="muted">尚未執行。</td></tr></tbody></table></div>
+    <p class="muted" style="font-size:.88rem;margin-top:8px">這是「網站 ↔ 共同驗收文件」的比對。兩者都源自同一份 Excel V2，通過代表網站計算與驗收預期值一致，不是由另一套獨立工具完成的驗證。</p>
+  </section>
+
+  <section class="block card" id="detail-acceptance">
+    <h2>明細資料驗收（瀏覽器即時計算）</h2>
+    <p>以公開的過站、光學量測、迴路配對、固化批次、材料明細重算：列數、主鍵、外鍵、量測粒度、固化配對、批次共用時間、SPC 管制點推導、全部產品履歷。與上方 230 項分開計數，不改變原有驗收。</p>
+    <p><button type="button" class="btn" id="run-detail">▶ 執行明細驗收</button> <span id="detail-summary" aria-live="polite" class="mono"></span></p>
+    <div class="table-wrap"><table><thead><tr><th>編號</th><th>項目</th><th class="n">網站計算</th><th class="n">預期</th><th>結果</th></tr></thead><tbody id="detail-results"><tr><td colspan="5" class="muted">尚未執行（明細資料約 5 MB，按下按鈕才載入）。</td></tr></tbody></table></div>
+  </section>
+
+  <section class="block card">
+    <h2>公開資料檔案</h2>
+    <div id="manifest"><p class="loading">載入中…</p></div>
+  </section>
+
+  <section class="block card">
+    <h2>公開範圍（摘要）</h2>
+    <div class="grid g2">
+      <div><h3>公開</h3><ul class="plain">
+        <li>產品層資料（白名單欄位）＋由量測推導的產品平均損耗</li>
+        <li>明細資料：過站紀錄、光學量測（參考／輸出功率、插入損耗、XY 偏差<strong>估計值</strong>）、迴路固化配對、固化批次、材料批次、E01 隔離複判紀錄（自由文字已逐條審查）</li>
+        <li>SPC 管制界限與管制點、設備每日工時</li>
+        <li>製程站、設備（型號為虛構）、日曆、代碼對照</li>
+        <li>工程事件第 1–4 層（現象、品質判定、當時懷疑、確認根因）</li>
+        <li>白名單內的名義物理參數、品質規則、SPC 常數</li>
+        <li>驗算示例、公開來源（含查證狀態）、驗證結果摘要</li></ul></div>
+      <div><h3>不公開</h3><ul class="plain">
+        <li>完整 Excel、CSV 資料夾、V1 備份、生成程式設定檔</li>
+        <li>模擬器內部真值（真實偏移、內部狀態旗標、真實損耗、事件預設真因）</li>
+        <li>16 個模擬器內部真值參數，以及隨機種子、雜訊標準差、判退機率、事件劇本等生成參數</li>
+        <li>由上述參數推導的模擬事件紀錄數值（已遮蔽，見下方 manifest）</li>
+        <li>任何個人資料、本機路徑</li></ul></div>
+    </div>
+    <p class="muted" style="font-size:.88rem">公開 JSON 與 JavaScript 可被任何人直接下載，因此「不公開」的資料一律<strong>不進入網站資料夾</strong>，而不是只在畫面上隱藏。</p>
+  </section>
+</main>
+<noscript><p class="wrap notice">本頁需要啟用 JavaScript。</p></noscript>
+</body>
+</html>
